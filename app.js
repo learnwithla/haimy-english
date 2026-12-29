@@ -19,7 +19,7 @@ async function api(action, data) {
 const sess = { get: k => { try { return sessionStorage.getItem(k) || ''; } catch { return ''; } }, set: (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch {} } };
 /* Form chung: khóa nút khi gửi, hiện lỗi ngay dưới */
 function form(fields, label, go, cls) { const err = h('p', { class: 'err', role: 'alert' }), b = h('button', { class: 'btn', type: 'submit' }, label);
-  return h('form', { class: 'f ' + (cls || ''), onsubmit: async e => { e.preventDefault(); err.textContent = ''; b.disabled = true; try { await go(); } catch (x) { err.textContent = x.message; } b.disabled = false; } }, fields, b, err); }
+  return h('form', { class: 'f ' + (cls || ''), onsubmit: async e => { e.preventDefault(); err.textContent = ''; b.disabled = true; b.textContent = DEMO ? label : 'Đang xử lý…'; try { await go(); } catch (x) { err.textContent = x.message; } b.disabled = false; b.textContent = label; } }, fields, b, err); }
 const field = (id, label, p) => h('div', {}, h('label', { htmlFor: id }, label), h('input', { id, autocomplete: 'off', ...p }));
 const val = id => $(id).value;
 async function copy(t, b) { const o = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Đã sao chép'; } catch { b.textContent = 'Chưa sao chép được'; } setTimeout(() => b.textContent = o, 1800); }
@@ -85,7 +85,7 @@ function end() { const n = K.ans.filter(Boolean).length, m = Q().length, x = mis
 const gv = $('giao-vien'); let T = { token: sess.get('gv'), me: null, tab: 'lop', cls: '', unit: '', secret: null };
 const call = (a, d) => api(a, { ...d, token: T.token });
 const page = (...c) => gv.replaceChildren(h('div', { class: 'wrap big' }, ...c));
-async function staff() { try {
+async function staff() { if (!DEMO) page(h('p', { role: 'status', style: 'font-weight:600' }, 'Đang tải…')); try {
   if (T.token && !T.me) { try { T.me = (await call('me')).me; } catch (e) { if (/mật khẩu tạm/.test(e.message)) return changePass(true); T.token = ''; sess.set('gv', ''); } }
   if (!T.me) return login((await api('status')));
   if (T.me.temp) return changePass(true);

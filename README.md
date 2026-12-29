@@ -13,7 +13,7 @@ Website: https://learnwithla.github.io/haimy-english/
 - `apps-script/Code.gs`: phần chạy trên Google (gồm `core.js` và phần kết nối Google Sheets)
 - `HUONG-DAN.md`: các bước cài đặt
 
-Khi `API` để trống, website là bản thử: tài khoản và điểm chỉ lưu trên máy đang mở.
+Website đang nối với Google Apps Script qua `config.js`. Nếu để `API` trống, website thành bản thử: tài khoản và điểm chỉ lưu trên máy đang mở.
 
 Link thẳng tới một trình độ: thêm `#a0`, `#a1`, `#a2`, `#b1` hoặc `#b1plus` sau địa chỉ trang.
 
