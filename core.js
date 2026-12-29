@@ -58,6 +58,7 @@ var CORE = (function () {
         guard('users', u, function () { return u.hash === passHash(u.salt, String(p.pass || '')); }, bad);
         return { token: session(u.id, 'staff', 12), me: out(u) }; }
       case 'me': return { me: out(staff()) };
+      case 'guides': staff(); return { guides: db.guides ? db.guides() : [] };
       case 'logout': { var s = p.token && find('sessions', sha256(String(p.token))); if (s) db.set('sessions', s.id, { exp: '0' }); return {}; }
       case 'changePass': { var me = staff(), np = String(p.pass || '');
         guard('users', me, function () { return me.hash === passHash(me.salt, String(p.old || '')); }, 'Mật khẩu hiện tại chưa đúng.');

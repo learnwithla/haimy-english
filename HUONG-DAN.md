@@ -26,3 +26,7 @@ Cần: tài khoản Google giữ dữ liệu của trung tâm và tài khoản G
 - Quên mật khẩu `quanly`: trong Apps Script chọn hàm `datLaiMatKhau`, bấm Run, xem mật khẩu tạm mới ở Execution log.
 - Sai mật khẩu hoặc PIN 5 lần sẽ khóa 10 phút.
 - Sửa `Code.gs` xong phải Deploy > Manage deployments > Edit > New version để giữ nguyên link.
+
+## Giáo án cho giáo viên
+- Giáo án nằm trong Google Sheet riêng "Hải My English - Giáo án cho cổng giáo viên (không sửa tay)", không nằm trong kho code công khai này. Không chia sẻ file đó.
+- Giáo viên đăng nhập > tab **Giáo án** > **Mở giáo án**.

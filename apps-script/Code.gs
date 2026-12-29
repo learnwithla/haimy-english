@@ -58,6 +58,7 @@ var CORE = (function () {
         guard('users', u, function () { return u.hash === passHash(u.salt, String(p.pass || '')); }, bad);
         return { token: session(u.id, 'staff', 12), me: out(u) }; }
       case 'me': return { me: out(staff()) };
+      case 'guides': staff(); return { guides: db.guides ? db.guides() : [] };
       case 'logout': { var s = p.token && find('sessions', sha256(String(p.token))); if (s) db.set('sessions', s.id, { exp: '0' }); return {}; }
       case 'changePass': { var me = staff(), np = String(p.pass || '');
         guard('users', me, function () { return me.hash === passHash(me.salt, String(p.old || '')); }, 'Mật khẩu hiện tại chưa đúng.');
@@ -151,6 +152,8 @@ function db_() {
     set: function (t, id, patch) { var r = rows(t); for (var i = 0; i < r.length; i++) if (r[i].id === id) { for (var k in patch) r[i][k] = patch[k]; write(t, i, r[i]); return; } },
     random: function (n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, '').slice(0, 12) ; return s.slice(0, n); },
     canSetup: false,
+    /* Giáo án nằm trong một Google Sheet riêng, chỉ trả về sau khi giáo viên đăng nhập */
+    guides: function () { return SpreadsheetApp.openById('1-330mYUlnD43vjodztRnflDWOfTr-fG6_dUX7odeRMA').getSheets()[0].getDataRange().getDisplayValues().slice(1).map(function (r) { return { id: r[0], name: r[1], book: r[2], n: r[3], data: r[4] }; }); },
     /* Mỗi lớp có một Google Sheet riêng cho giáo viên */
     onResult: function (kid, cls, r) {
       try {
