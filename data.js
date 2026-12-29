@@ -1,6 +1,5 @@
-/* Khóa học (độ tuổi, số buổi theo giáo trình) và câu hỏi quiz. */
+/* Khóa thiếu nhi và câu hỏi quiz. */
 const COURSES = ['Pre-Starters', 'Starters', 'Movers 3A', 'Movers 3B', 'Flyers 4A', 'Flyers 4B'];
-const PATH = [['Pre-Starters', '48 buổi, bắt đầu từ số 0', 6, 7], ['Starters', '56 buổi', 7, 8], ['Movers', '2 kỳ, 94 buổi', 7, 10], ['Flyers', '2 kỳ, 78 buổi', 9, 12], ['KET / PET', 'Sau Flyers', 10, 12]];
 /* p: 0 nghe, 1 từ vựng, 2 câu đúng. t: hear chọn ảnh, pick chọn từ, tap chạm ảnh, spell xếp chữ, line chọn câu.
    say: file đọc đề, ok: file đọc đáp án, w: từ để ôn lại. */
 const QUIZ = {

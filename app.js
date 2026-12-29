@@ -26,11 +26,22 @@ async function copy(t, b) { const o = b.textContent; try { await navigator.clipb
 const demoNote = () => DEMO && h('p', { class: 'note' }, 'Bản thử: tài khoản và điểm chỉ lưu trên máy này, chưa dùng cho lớp thật.');
 const uname = k => { const [a] = k.split('-'); return COURSES[a] + ' ' + (QUIZ[k] ? QUIZ[k].name : k); };
 
-/* ---------- Landing ---------- */
-if ($('path')) $('path').append(...PATH.map(([n, d, a, b]) => h('div', {}, h('div', {}, h('b', {}, n), h('span', {}, d)), h('div', { class: 'yr' }, h('i', { style: `left:${(a - 6) / 7 * 100}%;width:${(b - a + 1) / 7 * 100}%` }, a + ' đến ' + b + (b === 12 && a === 10 ? '+' : '') + ' tuổi')))));
-if ($('wheel')) { const L = [['A0', 'DWpRHHZ88yWFmjBumwDSQg'], ['A1', '761fzHmRPk1Yyzkz3m5ma7'], ['A2', 'LUiGmUgURajLzni5GBSQ4N'], ['B1', 'NuuwYrLLEWEcHVY9bYnr4o'], ['B1+', 'Uru7yZpXReDoeDsNQiUmL8']], F = [['#fff', '#1a223b'], ['#f6c3d6', '#1a223b'], ['#c32262', '#fff'], ['#971a4b', '#fff'], ['#1a223b', '#fff']];
-  const p = (r, a) => [r * Math.sin(a), -r * Math.cos(a)].map(n => n.toFixed(1)).join(' '), s = 2 * Math.PI / 5;
-  $('wheel').innerHTML = '<circle r="200" fill="#1a223b"/>' + L.map(([n, u], i) => { const a = i * s - s / 2, [x, y] = p(122, i * s).split(' '); return `<a href="https://claude.ai/artifact/${u}" target="_blank" rel="noopener" aria-label="Spinner ${n}"><path d="M0 0L${p(190, a)}A190 190 0 0 1 ${p(190, a + s)}Z" fill="${F[i][0]}" stroke="#fdeaf1" stroke-width="4"/><text x="${x}" y="${y}" fill="${F[i][1]}">${n}</text></a>`; }).join('') + '<circle r="32" fill="#fff" stroke="#1a223b" stroke-width="8"/><path d="M-18 -216H18L0 -176Z" fill="#c32262" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'; }
+/* ---------- Góc học tập giao tiếp ---------- */
+const LKEY = 'haimy-level', keepLevel = k => { try { localStorage.setItem(LKEY, k); } catch {} };
+let lv = 'a0', voice; try { if (LEVELS[localStorage.getItem(LKEY)]) lv = localStorage.getItem(LKEY); } catch {}
+const ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>';
+function hush() { if (voice) { voice.pause(); voice.onended(); } }
+function hear(file, b) { const same = b && b.classList.contains('on'); hush(); if (same) return; voice = new Audio('audio/' + file + '.mp3'); voice.playbackRate = $('slow').checked ? .75 : 1; if (b) b.classList.add('on'); voice.onended = () => b && b.classList.remove('on'); voice.play().catch(() => voice.onended()); }
+function levels() { $('lvls').replaceChildren(...Object.keys(LEVELS).map(k => h('button', { 'aria-pressed': String(k === lv), onclick: () => { lv = k; keepLevel(k); levels(); $('lvls').children[Object.keys(LEVELS).indexOf(k)].focus(); } }, LEVELS[k].n)));
+  hush(); const L = LEVELS[lv]; $('goal').textContent = L.goal; $('spin').href = 'https://claude.ai/artifact/' + L.spin; $('spin').textContent = 'Mở spinner ' + L.n; document.querySelectorAll('.lvn').forEach(e => e.textContent = L.n);
+  $('say').replaceChildren(...L.say.map(([en, vi], i) => { const b = h('button', { onclick: () => hear(`say/${lv}-${i}`, b) }, h('i'), h('span', {}, h('b', { lang: 'en' }, en), h('small', {}, vi))); b.firstChild.innerHTML = ICON; return b; }));
+  let done = 0; const count = () => $('fixn').textContent = done ? (done === L.fix.length ? 'Bạn đã sửa hết 4 câu. Đọc to lại cả 4 câu đúng nhé.' : `Đã sửa ${done}/${L.fix.length} câu.`) : ''; count();
+  $('fix').replaceChildren(...L.fix.map(([t, why], i) => { const [, a, bad, good, z] = t.match(/^(.*)\[([^|]+)\|([^\]]+)\](.*)$/), li = h('li'), row = h('div', { class: 'sent', lang: 'en' }); let miss = 0;
+    const split = s => s.split(/\s+/).filter(Boolean).map(w => /[A-Za-zÀ-ỹ]/.test(w) ? h('button', { onclick: e => { const b = e.currentTarget; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); if (++miss > 2) open(); } }, w) : h('span', { class: 'dot' }, w));
+    const open = () => { row.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('no'); }); hits[0].replaceWith(h('s', {}, bad), h('em', {}, good)); hits.slice(1).forEach(x => x.remove()); const b = h('button', { class: 'btn two sm', onclick: () => hear(`fix/${lv}-${i}`, null) }); b.innerHTML = ICON + 'Nghe câu đúng'; li.append(h('div', { class: 'why', role: 'status' }, h('p', {}, why), b)); done++; count(); };
+    const hits = bad.split(' ').map(w => h('button', { onclick: open }, w)); row.append(...split(a), ...hits, ...split(z)); li.append(row); return li; })); }
+if ($('lvls')) { levels(); const F = [['#fff', '#1f2a44'], ['#f5c2d8', '#1f2a44'], ['#c93f7d', '#fff'], ['#98275c', '#fff'], ['#1f2a44', '#fff']], p = (r, a) => [r * Math.sin(a), -r * Math.cos(a)].map(n => n.toFixed(1)).join(' '), s = 2 * Math.PI / 5;
+  $('wheel').innerHTML = '<circle r="200" fill="#1f2a44"/>' + Object.values(LEVELS).map(({ n }, i) => { const a = i * s - s / 2, [x, y] = p(122, i * s).split(' '); return `<path d="M0 0L${p(190, a)}A190 190 0 0 1 ${p(190, a + s)}Z" fill="${F[i][0]}" stroke="#fff0f6" stroke-width="4"/><text x="${x}" y="${y}" fill="${F[i][1]}">${n}</text>`; }).join('') + '<circle r="32" fill="#fff" stroke="#1f2a44" stroke-width="8"/><path d="M-18 -216H18L0 -176Z" fill="#c93f7d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'; }
 
 /* ---------- Quiz ---------- */
 const PARTS = ['Nghe', 'Từ vựng', 'Câu đúng'];
@@ -115,9 +126,10 @@ async function classView() { const r = await call('results', { cls: T.cls }), us
 
 /* ---------- Chuyển trang ---------- */
 let shown = '';
-function route(first) { const k = location.hash.slice(1) || (first ? HAIMY.START : 'home'), v = k === "giao-vien" ? k : k === "quiz" || !$("home") ? "quiz" : "home";
+function route(first) { const k = location.hash.slice(1) || (first ? HAIMY.START : 'home'); if ($('lvls') && LEVELS[k] && k !== lv) { lv = k; keepLevel(k); levels(); }
+  const v = k === "giao-vien" ? k : k === "quiz" || !$("home") ? "quiz" : "home";
   for (const i of ["home", "quiz", "giao-vien"]) if ($(i)) $(i).hidden = i !== v; document.querySelectorAll('.bar nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
-  if (v !== 'quiz' && playing) playing.pause(); if (v === 'quiz') { if (shown !== v) quiz(); } else if (v === 'giao-vien') { if (shown !== v) staff(); } else if (k !== 'home' && $(k)) $(k).scrollIntoView(); if (v !== shown) { if (k === v) scrollTo(0, 0); } shown = v; }
+  if (v !== 'quiz' && playing) playing.pause(); if (v === 'quiz') { if (shown !== v) quiz(); } else if (v === 'giao-vien') { if (shown !== v) staff(); } else if (k !== 'home' && $(k)) $(k).scrollIntoView(); if (v !== shown) { if (k === v) scrollTo(0, 0); } shown = v; if (v !== 'home' && voice) hush(); }
 addEventListener('hashchange', () => route());
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); if (a.hash === '#quiz') quiz(); route(); } }));
 const hot = window.claude && claude.hot, boot = d => { if (d && d.K) { K = d.K; } route(true); };
