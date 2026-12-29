@@ -6,6 +6,7 @@ Website: https://learnwithla.github.io/haimy-english/
 
 - `index.html`, `style.css`, `app.js`: góc luyện giao tiếp theo trình độ, quiz thiếu nhi, khu giáo viên
 - `levels.js`: câu nghe nói và câu sửa lỗi theo trình độ A0 đến B1+
+- `lessons.js`: danh sách bài học theo giáo trình
 - `data.js`: khóa học và câu hỏi quiz (sửa câu hỏi ở đây)
 - `core.js`: xử lý tài khoản, lớp và điểm, dùng cho bản thử
 - `config.js`: dán link Google Apps Script vào `API` để lưu dữ liệu thật
