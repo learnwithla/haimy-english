@@ -4,8 +4,9 @@ Trang học tập cho học viên, trọng tâm là tiếng Anh giao tiếp. Tra
 
 Website: https://learnwithla.github.io/haimy-english/
 
-- `index.html`, `style.css`, `app.js`: góc luyện giao tiếp theo trình độ, quiz thiếu nhi, khu giáo viên
-- `levels.js`: câu nghe nói và câu sửa lỗi theo trình độ A0 đến B1+
+- `index.html`, `style.css`, `app.js`: 24 buổi học theo trình độ, thẻ từ, kiểm tra nhanh, quiz thiếu nhi, khu giáo viên
+- `levels.js`: tên, mục tiêu và spinner của từng trình độ
+- `words.js`: từ, nghĩa và file đọc của từng buổi
 - `lessons.js`: danh sách bài học theo giáo trình
 - `data.js`: khóa học và câu hỏi quiz (sửa câu hỏi ở đây)
 - `core.js`: xử lý tài khoản, lớp và điểm, dùng cho bản thử
@@ -15,6 +16,6 @@ Website: https://learnwithla.github.io/haimy-english/
 
 Website đang nối với Google Apps Script qua `config.js`. Nếu để `API` trống, website thành bản thử: tài khoản và điểm chỉ lưu trên máy đang mở.
 
-Link thẳng tới một trình độ: thêm `#a0`, `#a1`, `#a2`, `#b1` hoặc `#b1plus` sau địa chỉ trang.
+Link thẳng: `#a0`, `#a1`, `#a2`, `#b1`, `#b1plus` (trình độ), `#bai-hoc` hoặc `#tu-hoc` (danh sách buổi học), `#quiz` (thiếu nhi), `#giao-vien` (cổng giáo viên).
 
 Giọng đọc tạo bằng Kokoro (Apache 2.0). Ảnh món ăn: Unsplash, qua Jetsnack (Android, Apache 2.0) và Material UI (MIT).

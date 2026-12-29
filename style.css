@@ -1,5 +1,5 @@
 /* Hải My English: bộ design chung */
-:root{color-scheme:light;--navy:#1f2a44;--pink:#c93f7d;--deep:#98275c;--blush:#fff0f6;--rose:#f5c2d8;--red:#d2323a;--pen:"Patrick Hand","Segoe Print",cursive;--ok:#14804a}
+:root{color-scheme:light;--navy:#1a223b;--pink:#c32262;--deep:#971a4b;--blush:#fdeaf1;--rose:#f6c3d6;--ok:#14804a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{scroll-behavior:smooth}html,body{min-height:100%}
 body{margin:0;background:#fff;color:var(--navy);font:400 17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
@@ -27,44 +27,39 @@ input,select,textarea{width:100%;min-height:54px;border:2px solid var(--rose);bo
 input::placeholder,textarea::placeholder{color:#6d6470;font-weight:400}
 .err{color:#a3152c;font-weight:600}.soft{color:#5d5866}
 .f{display:grid;gap:14px}
-/* góc học tập: trang vở kẻ ô, sửa bài bằng bút đỏ */
-.paper,.app{background-color:var(--blush);background-image:linear-gradient(#fbdce9 1px,transparent 1px),linear-gradient(90deg,#fbdce9 1px,transparent 1px);background-size:32px 32px}
-.sheet{padding-block:clamp(26px,5vw,54px) 64px;position:relative}
-.sheet>section{margin-top:clamp(44px,7vw,76px)}.sheet>section:first-child{margin-top:0}
-.sheet h1{font-size:clamp(37px,7.6vw,66px);max-width:12ch;line-height:1.1}mark{color:inherit;background:linear-gradient(transparent 58%,#f9c4da 58% 92%,transparent 92%)}
-.sheet h2{font-size:clamp(25px,4vw,34px)}.sheet p{max-width:58ch;margin-top:8px}.open>p:first-of-type{margin-top:16px;font-size:18px}
-.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:620px;margin-top:22px}
-.lvls button{min-height:60px;border-radius:14px;background:#fff;border:2px solid var(--navy);font-weight:800;font-size:clamp(17px,4.6vw,21px);padding:4px}
-.lvls button[aria-pressed=true]{background:var(--navy);color:#fff}
-.goal{font-weight:600}
-.slow{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0 6px}.slow input{width:24px;min-height:24px;height:24px;accent-color:var(--pink);padding:0}
-.says{display:grid;gap:10px}.says button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--navy);color:#fff;border-radius:18px;padding:12px 16px 12px 12px;min-height:76px}
-.says i{flex:none;width:50px;height:50px;border-radius:14px;background:var(--pink);display:grid;place-items:center}.says .on i{background:#fff;color:var(--deep)}
-.says b{display:block;font-size:clamp(17px,4.4vw,20px);line-height:1.35}.says small{display:block;font-size:15px;color:#dfe3ee;margin-top:2px}
-@media(min-width:860px){.says{grid-template-columns:1fr 1fr}}
-.fixes{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:12px}.fixes li{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 2px 0 var(--rose)}
-.sheet .btn.two:not(.sm){background:#fff;border:2px solid var(--navy);color:var(--navy)}
-.sent .dot{margin-left:-5px}.sent{display:flex;flex-wrap:wrap;gap:0;align-items:baseline;font-size:clamp(20px,5.2vw,25px);font-weight:600;line-height:1.3}
-.sent button{background:none;border-radius:8px;padding:4px 5px;min-height:44px;font-weight:600}.sent button:hover:enabled{background:var(--blush)}.sent button:disabled{cursor:default;color:inherit}
-.sent .no{animation:shake .3s;color:#6b7083}@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.sent s{padding:4px;color:#6b7083;text-decoration:var(--red) solid line-through 3px}.sent em{font:400 1.32em/1.1 var(--pen);color:var(--red);padding:0 6px 0 2px}
-.why{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}.why p{margin:0;flex:1 1 240px}
-.tools{display:grid;gap:40px 48px}.tools h2{margin-top:18px}.tools .btn,.tools .acts,.note2 .btn,.kid .btn{margin-top:16px}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-.pic{position:relative;aspect-ratio:16/10;background:#fff}.pic>img{width:100%;height:100%;object-fit:cover}.pic .ham{left:58%;bottom:21%;width:24%;height:auto;aspect-ratio:1}
-.wheel{position:absolute;inset:4%;width:92%;height:92%}.wheel text{font:800 34px "Be Vietnam Pro",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
-.note2{border-top:3px solid var(--navy);border-bottom:3px solid var(--navy);padding-block:26px}
-.jump{display:inline-flex;align-items:center;min-height:44px;color:var(--deep);font-weight:600;text-underline-offset:4px}
-.less{margin:20px 0 24px;display:grid;gap:8px}.less details{background:#fff;border-radius:16px;box-shadow:0 2px 0 var(--rose)}
-.less summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:56px;padding:10px 18px;font-weight:800;font-size:18px}.less summary::-webkit-details-marker{display:none}.less summary span{font-weight:400;font-size:15px;flex:none}
-.less article p::first-letter{text-transform:uppercase}.less .w::first-letter{text-transform:none}
-.less article{padding:14px 18px;border-top:2px solid var(--blush)}.less article h3{font-size:19px}.less article p{margin-top:6px;max-width:75ch}.less .w{color:var(--deep);font-weight:600}
-.kid{display:grid;gap:22px 40px;align-items:center}
-.three{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:1fr 1fr;gap:6px;aspect-ratio:16/10}.three img{width:100%;height:100%;object-fit:cover}.three img:first-child{grid-row:span 2}
-footer{background:var(--navy);color:#fff;padding-block:34px}footer .in{display:grid;gap:12px}footer a{color:#fff}footer .cr{font-size:13px}
-@media(min-width:760px){.tools{grid-template-columns:1fr 1fr}.kid{grid-template-columns:minmax(0,340px) 1fr}}
+/* góc học tập */
+.hero{background:var(--blush);padding-block:clamp(24px,4vw,44px) 22px;overflow:hidden}.hero h1{font-size:clamp(32px,6vw,52px)}
+.lvls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:600px;margin:18px 0 10px}
+.lvls button{min-height:54px;border-radius:14px;background:#fff;border:2px solid var(--rose);font-weight:800;font-size:clamp(17px,4.6vw,21px);padding:4px}.lvls button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+#goal{min-height:1.55em;max-width:60ch}
+.road{position:relative;height:92px;border-bottom:6px solid var(--pink);margin-right:24px}.road .ham{left:0;transition:left .8s}.road .ham:not(.on){animation-play-state:paused}
+.road i{position:absolute;bottom:0;height:30px;border-left:4px solid var(--navy);font-style:normal}.road i::after{content:"";position:absolute;left:0;top:0;width:18px;height:14px;background:var(--navy);clip-path:polygon(0 0,100% 50%,0 100%)}
+.road i b{position:absolute;bottom:34px;font-size:13px;font-weight:600;white-space:nowrap;transform:translateX(-50%)}.road i:last-of-type b{transform:translateX(calc(-100% + 22px))}
+.prog{font-weight:600;margin-top:12px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding-block:clamp(26px,4vw,44px)}
+.tools a{color:inherit;text-decoration:none;border-radius:20px}.tools a>b{display:block;font-size:clamp(18px,4.8vw,21px);font-weight:800;margin-top:10px;line-height:1.25}.tools a>span:last-child{display:block;font-size:15px;line-height:1.4;margin-top:2px}.tools a:hover>b{color:var(--pink)}.tools i{font-style:normal;font-weight:600}
+.pic{position:relative;display:block;aspect-ratio:4/3;background:var(--blush)}.pic>img{width:100%;height:100%;object-fit:cover}.pic .ham{display:block;left:52%;bottom:20%;width:32%;height:auto;aspect-ratio:1}
+.wheel{position:absolute;inset:6%;width:88%;height:88%}.wheel text{font:800 38px "Be Vietnam Pro",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
+.fc{position:absolute;inset:22% 18%;background:#fff;border-radius:14px;display:grid;place-items:center;font-size:clamp(20px,5vw,28px);box-shadow:0 0 0 3px var(--rose)}.fc::before{content:"";position:absolute;inset:0;border-radius:14px;background:var(--pink);transform:rotate(-9deg);z-index:-1}.pic{isolation:isolate}
+.vid{position:absolute;inset:16% 12%;background:var(--navy);border-radius:14px}.vid::after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1/1.1;transform:translate(-40%,-50%);background:#fff;clip-path:polygon(0 0,100% 50%,0 100%)}
+.band{background:var(--blush);padding-block:clamp(34px,5vw,60px)}.band h2,section.two h2{font-size:clamp(25px,4.2vw,36px)}.lead{margin-top:8px}
+.less{margin-top:20px;display:grid;gap:8px}.less details{background:#fff;border-radius:16px}
+.less summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:2px 12px;align-items:center;min-height:60px;padding:10px 18px}.less summary::-webkit-details-marker{display:none}.less summary b{font-size:18px;font-weight:800;line-height:1.3}.less summary small{font-size:14px;grid-column:1}.less summary em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:600;font-size:14px;color:#5d5866}.less summary::after{content:"";grid-column:3;grid-row:1/3;width:10px;height:10px;border:solid var(--pink);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg)}.less details[open] summary::after{transform:translateY(3px) rotate(225deg)}.less details.full summary em{color:var(--ok)}
+.less article{padding:16px 18px;border-top:2px solid var(--blush)}.less h3{font-size:19px}.less article p{margin-top:6px;max-width:75ch}.less article p::first-letter{text-transform:uppercase}.less .w::first-letter{text-transform:none}.less .w{color:var(--deep);font-weight:600}
+.less .acts{margin-top:14px;align-items:center}.tick{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:600;cursor:pointer}.tick input{width:24px;height:24px;min-height:0;padding:0;accent-color:var(--ok)}
+.exam{background:var(--navy);color:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}.exam b{display:block;font-size:18px}.exam span{font-size:15px}
+section.two{display:grid;gap:44px 56px;padding-block:clamp(36px,5vw,64px)}section.two p{margin-top:12px;max-width:60ch}section.two table{margin-top:14px}section.two td,section.two th{text-align:left!important}section.two tbody th{font-size:15px;padding-right:10px}section.two td{font-size:15px}
+.steps{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:10px}.steps li{border-left:0;display:block}.steps b{color:var(--deep)}.sup{margin-top:34px}section.two .acts{margin-top:16px}
+footer{background:var(--navy);color:#fff;padding-block:28px}footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center}footer a{color:#fff}.gvl{margin-left:auto;font-size:13px}.gvl a{display:inline-block;padding:10px 0;color:#c9cede}
+dialog{border:0;border-radius:24px;padding:0;width:min(94vw,520px);max-height:94vh;color:inherit}dialog::backdrop{background:rgba(26,34,59,.72)}
+.dl{padding:18px 20px 22px;display:grid;gap:16px}.dl header{display:flex;justify-content:space-between;align-items:center;gap:12px}.dl header b{font-size:17px;line-height:1.3}.dl header button{min-width:44px;min-height:44px;border-radius:12px;background:var(--blush);font-weight:800}
+.dl progress{width:100%;height:8px;appearance:none;border:0;border-radius:4px;overflow:hidden;background:var(--blush)}.dl progress::-webkit-progress-bar{background:var(--blush)}.dl progress::-webkit-progress-value{background:var(--pink)}.dl progress::-moz-progress-bar{background:var(--pink)}
+.card1{min-height:210px;border-radius:20px;background:var(--blush);display:grid;place-content:center;gap:8px;text-align:center;padding:18px;width:100%}.card1 b{font-size:clamp(30px,8vw,42px);line-height:1.15;overflow-wrap:anywhere}.card1 span{font-size:20px}.card1 small{font-size:15px;color:#5d5866}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opts{display:grid;gap:10px}.opts button{min-height:56px;border-radius:14px;border:2px solid var(--rose);background:#fff;font-weight:600;font-size:18px;padding:8px 14px}.opts .right{background:var(--ok);border-color:var(--ok);color:#fff}.opts .wrong{background:var(--navy);border-color:var(--navy);color:#fff}
+.dl .big{font-size:52px;font-weight:800;color:var(--pink);line-height:1}
+@media(min-width:760px){.less{grid-template-columns:1fr 1fr;align-items:start;gap:10px}.less .exam{grid-column:1/-1}.less details:nth-of-type(5){grid-column:1/-1}.less details:nth-of-type(10){grid-column:1/-1}.tools{grid-template-columns:repeat(4,minmax(0,1fr))}section.two{grid-template-columns:1.15fr 1fr}}
 /* quiz + giáo viên */
-.app{min-height:calc(100vh - 79px)}
+.app{background:var(--blush);min-height:calc(100vh - 79px)}
 .wrap{width:min(100%,720px);min-height:calc(100vh - 79px);margin:0 auto;padding:22px 20px 26px;display:flex;flex-direction:column;gap:16px}
 .wrap.big{width:min(100%,980px)}.wrap h1{font-size:clamp(28px,6.4vw,42px)}
 .note{background:#fff;border-radius:14px;padding:10px 14px;font-size:15px}

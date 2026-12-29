@@ -27,22 +27,45 @@ const demoNote = () => DEMO && h('p', { class: 'note' }, 'Bản thử: tài kho�
 const uname = k => { const [a] = k.split('-'); return COURSES[a] + ' ' + (QUIZ[k] ? QUIZ[k].name : k); };
 
 /* ---------- Góc học tập giao tiếp ---------- */
-const LKEY = 'haimy-level', keepLevel = k => { try { localStorage.setItem(LKEY, k); } catch {} };
-let lv = 'a0', voice; try { if (LEVELS[localStorage.getItem(LKEY)]) lv = localStorage.getItem(LKEY); } catch {}
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let lv = store.get('haimy-lv', 'a0'); if (!LEVELS[lv]) lv = 'a0';
+let done = store.get('haimy-done', {}); const isDone = n => (done[lv] || []).includes(n);
+const voices = {}; let voice; function hush() { if (voice) voice.pause(); }
+function hear(id) { hush(); voice = voices[id] ||= new Audio('audio/w/' + id + '.mp3'); voice.currentTime = 0; voice.play().catch(() => {}); }
 const ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg>';
-function hush() { if (voice) { voice.pause(); voice.onended(); } }
-function hear(file, b) { const same = b && b.classList.contains('on'); hush(); if (same) return; voice = new Audio('audio/' + file + '.mp3'); voice.playbackRate = $('slow').checked ? .75 : 1; if (b) b.classList.add('on'); voice.onended = () => b && b.classList.remove('on'); voice.play().catch(() => voice.onended()); }
-function levels() { $('lvls').replaceChildren(...Object.keys(LEVELS).map(k => h('button', { 'aria-pressed': String(k === lv), onclick: () => { lv = k; keepLevel(k); levels(); $('lvls').children[Object.keys(LEVELS).indexOf(k)].focus(); } }, LEVELS[k].n)));
-  hush(); const L = LEVELS[lv]; $('goal').textContent = L.goal; $('spin').href = 'https://claude.ai/artifact/' + L.spin; $('spin').textContent = 'Mở spinner ' + L.n; document.querySelectorAll('.lvn').forEach(e => e.textContent = L.n);
-  $('say').replaceChildren(...L.say.map(([en, vi], i) => { const b = h('button', { onclick: () => hear(`say/${lv}-${i}`, b) }, h('i'), h('span', {}, h('b', { lang: 'en' }, en), h('small', {}, vi))); b.firstChild.innerHTML = ICON; return b; }));
-  $('less').replaceChildren(...LESSONS[lv].map(([t, L2]) => h('details', {}, h('summary', {}, h('b', { lang: 'en' }, t), h('span', {}, 'Buổi ' + L2.map(x => x[0]).join(', '))), L2.map(([n, name, w, core, more]) => h('article', {}, h('h3', { lang: 'en' }, name), h('p', { class: 'w' }, w), h('p', {}, core), more && h('p', { class: 'soft' }, 'Mở rộng: ' + more))))));
-  let done = 0; const count = () => $('fixn').textContent = done ? (done === L.fix.length ? 'Bạn đã sửa hết 4 câu. Đọc to lại cả 4 câu đúng nhé.' : `Đã sửa ${done}/${L.fix.length} câu.`) : ''; count();
-  $('fix').replaceChildren(...L.fix.map(([t, why], i) => { const [, a, bad, good, z] = t.match(/^(.*)\[([^|]+)\|([^\]]+)\](.*)$/), li = h('li'), row = h('div', { class: 'sent', lang: 'en' }); let miss = 0;
-    const split = s => s.split(/\s+/).filter(Boolean).map(w => /[A-Za-zÀ-ỹ]/.test(w) ? h('button', { onclick: e => { const b = e.currentTarget; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); if (++miss > 2) open(); } }, w) : h('span', { class: 'dot' }, w));
-    const open = () => { row.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('no'); }); hits[0].replaceWith(h('s', {}, bad), h('em', {}, good)); hits.slice(1).forEach(x => x.remove()); const b = h('button', { class: 'btn two sm', onclick: () => hear(`fix/${lv}-${i}`, null) }); b.innerHTML = ICON + 'Nghe câu đúng'; li.append(h('div', { class: 'why', role: 'status' }, h('p', {}, why), b)); done++; count(); };
-    const hits = bad.split(' ').map(w => h('button', { onclick: open }, w)); row.append(...split(a), ...hits, ...split(z)); li.append(row); return li; })); }
-if ($('lvls')) { levels(); const F = [['#fff', '#1f2a44'], ['#f5c2d8', '#1f2a44'], ['#c93f7d', '#fff'], ['#98275c', '#fff'], ['#1f2a44', '#fff']], p = (r, a) => [r * Math.sin(a), -r * Math.cos(a)].map(n => n.toFixed(1)).join(' '), s = 2 * Math.PI / 5;
-  $('wheel').innerHTML = '<circle r="200" fill="#1f2a44"/>' + Object.values(LEVELS).map(({ n }, i) => { const a = i * s - s / 2, [x, y] = p(122, i * s).split(' '); return `<path d="M0 0L${p(190, a)}A190 190 0 0 1 ${p(190, a + s)}Z" fill="${F[i][0]}" stroke="#fff0f6" stroke-width="4"/><text x="${x}" y="${y}" fill="${F[i][1]}">${n}</text>`; }).join('') + '<circle r="32" fill="#fff" stroke="#1f2a44" stroke-width="8"/><path d="M-18 -216H18L0 -176Z" fill="#c93f7d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'; }
+const listen = (id, cls) => { const b = h('button', { class: 'btn ' + (cls || 'two'), type: 'button', onclick: () => hear(id) }); b.innerHTML = ICON + 'Nghe'; return b; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [a[i], a[k]] = [a[k], a[i]]; } return a; };
+const uniq = a => [...new Map(a.map(w => [w[2], w])).values()], upto = (x, y) => uniq(Object.entries(WORDS[lv]).filter(([n]) => n >= x && n <= y).flatMap(([, w]) => w));
+
+function road(run) { const d = done[lv] || [], far = d.length ? Math.max(...d) : 0, ham = $('road').querySelector('.ham'); ham.style.left = `calc((100% - 78px) * ${far / 24})`; if (run) { ham.classList.add('on'); setTimeout(() => ham.classList.remove('on'), 900); }
+  const t = d.length ? `Bạn đã ôn ${d.length}/20 bài.` : 'Đánh dấu bài đã ôn, hamster sẽ chạy cùng bạn tới cuối kỳ.'; $('prog').textContent = d.length === 20 ? 'Bạn đã ôn đủ 20 bài. Sẵn sàng thi cuối kỳ!' : t; $('road').setAttribute('aria-label', `Chặng đường 24 buổi, kiểm tra ở buổi 12 và 24. ${t}`); }
+function tick(n, on) { const s = new Set(done[lv]); on ? s.add(n) : s.delete(n); done[lv] = [...s]; store.set('haimy-done', done); road(true); counts(); }
+function counts() { document.querySelectorAll('#less details').forEach((d, i) => { const ns = LESSONS[lv][i][1].map(x => x[0]), k = ns.filter(isDone).length; d.classList.toggle('full', k === ns.length); d.querySelector('em').textContent = k === ns.length ? 'Đã ôn' : k ? `${k}/${ns.length} đã ôn` : ''; d.querySelectorAll('.tick input').forEach((c, j) => c.checked = isDone(ns[j])); }); }
+
+function level() { const L = LEVELS[lv]; hush();
+  $('lvls').replaceChildren(...Object.keys(LEVELS).map(k => h('button', { 'aria-pressed': String(k === lv), onclick: () => { lv = k; store.set('haimy-lv', k); level(); $('lvls').querySelector('[aria-pressed=true]').focus(); } }, LEVELS[k].n)));
+  $('goal').textContent = L.goal; $('spin').href = 'https://claude.ai/artifact/' + L.spin; document.querySelectorAll('.lvn').forEach(e => e.textContent = L.n);
+  const exam = (a, b, t, x, y, when) => h('div', { class: 'exam' }, h('div', {}, h('b', {}, `Buổi ${a}: ôn tập. Buổi ${b}: ${t}`), h('span', {}, 'Nghe, nói, đọc, viết. ' + when)), h('button', { class: 'btn white sm', onclick: () => test(`Ôn từ buổi ${x} đến ${y}`, upto(x, y), null) }, 'Kiểm tra 20 từ'));
+  const items = LESSONS[lv].map(([t, ls]) => h('details', {}, h('summary', {}, h('b', { lang: 'en' }, t), h('small', {}, 'Buổi ' + ls.map(x => x[0]).join(' và ')), h('em')), ls.map(([n, name, w, core, more]) => { const W = WORDS[lv][n] || [], title = `Buổi ${n}: ${name}`;
+    return h('article', {}, h('h3', {}, title), h('p', { class: 'w' }, w), h('p', {}, core), more && h('p', { class: 'soft' }, 'Mở rộng: ' + more), h('div', { class: 'acts' }, W.length > 0 && h('button', { class: 'btn sm', onclick: () => cards(title, W, n) }, `Thẻ từ (${W.length})`), W.length > 3 && h('button', { class: 'btn two sm', onclick: () => test(title, W, n) }, 'Kiểm tra nhanh'), h('label', { class: 'tick' }, h('input', { type: 'checkbox', onchange: e => tick(n, e.target.checked) }), 'Đã ôn xong'))); })));
+  items.splice(5, 0, exam(11, 12, 'kiểm tra giữa kỳ', 1, 10, 'Chiếm 20% điểm khóa.')); items.push(exam(23, 24, 'kiểm tra cuối kỳ', 1, 22, 'Chiếm 40% điểm khóa.')); $('less').replaceChildren(...items); counts(); road(); }
+
+/* Hộp thẻ từ và kiểm tra nhanh */
+const box2 = (title, i, n, ...c) => { const d = $('dlg'); d.replaceChildren(h('div', { class: 'dl' }, h('header', {}, h('b', { id: 'dt' }, title), h('button', { 'aria-label': 'Đóng', onclick: () => d.close() }, 'X')), h('progress', { value: i, max: n, 'aria-label': 'Tiến độ' }), ...c)); if (!d.open) d.showModal(); };
+function after(n) { return n == null ? null : h('button', { class: 'btn two', onclick: () => { tick(n, true); $('dlg').close(); } }, 'Đánh dấu đã ôn xong'); }
+function cards(title, W, n) { let q = shuffle(W), known = 0; const step = () => { if (!q.length) return box2(title, 1, 1, h('p', { role: 'status' }, h('b', {}, `Bạn đã nhớ cả ${W.length} từ.`), ' Thử kiểm tra lại xem sao.'), W.length > 3 && h('button', { class: 'btn', onclick: () => test(title, W, n) }, 'Kiểm tra nhanh'), after(n));
+    const [en, vi, id] = q[0]; let open = false; const c = h('button', { class: 'card1', onclick: () => { open = !open; face(); } }), face = () => c.replaceChildren(h('b', { lang: 'en' }, en), open ? h('span', {}, vi) : h('small', {}, 'Chạm để xem nghĩa')); face();
+    box2(title, known, W.length, c, listen(id), h('div', { class: 'pair' }, h('button', { class: 'btn white', style: 'border:2px solid var(--rose)', onclick: () => { if (!open) { open = true; face(); return; } q.push(q.shift()); step(); } }, 'Chưa nhớ'), h('button', { class: 'btn', onclick: () => { q.shift(); known++; step(); } }, 'Nhớ rồi'))); hear(id); }; step(); }
+function test(title, W, n) { const Q = shuffle(W).slice(0, 20), pool = upto(1, 24); let i = 0, ok = 0; const bad = []; const step = () => { if (i === Q.length) return box2(title, 1, 1, h('div', { class: 'big', role: 'status' }, `${ok}/${Q.length}`), h('p', {}, bad.length ? 'Cần ôn lại: ' + bad.map(w => `${w[0]} (${w[1]})`).join(', ') : 'Bạn đúng hết rồi!'), bad.length > 0 && h('button', { class: 'btn', onclick: () => cards('Từ cần ôn lại', bad, null) }, 'Lật lại từ sai'), after(n));
+    const w = Q[i], ear = i % 2 === 0, near = shuffle(uniq(W.concat(pool)).filter(x => x[1] !== w[1] && x[2] !== w[2])), O = shuffle([w, ...near.slice(0, 3)]); let end = false;
+    const next = h('button', { class: 'btn', hidden: true, onclick: () => { i++; step(); } }, i === Q.length - 1 ? 'Xem kết quả' : 'Tiếp'), opts = h('div', { class: 'opts' }, O.map(o => h('button', { lang: ear ? 'vi' : 'en', onclick: e => { if (end) return; end = true; const good = o === w; good ? ok++ : bad.push(w); if (!good) e.currentTarget.className = 'wrong'; opts.children[O.indexOf(w)].className = 'right'; next.hidden = false; next.focus(); hear(w[2]); } }, ear ? o[1] : o[0])));
+    box2(title, i, Q.length, ear ? h('div', { class: 'card1', style: 'min-height:120px' }, h('small', {}, 'Nghe rồi chọn nghĩa'), listen(w[2], 'white')) : h('div', { class: 'card1', style: 'min-height:120px' }, h('small', {}, 'Từ này tiếng Anh là gì?'), h('span', { style: 'font-weight:800;font-size:24px' }, w[1])), opts, next); if (ear) hear(w[2]); }; step(); }
+
+if ($('lvls')) { level(); $('dlg').addEventListener('close', hush);
+  /* Hai trang cùng địa chỉ learnwithla.github.io nên trang từ vựng đọc được trình độ này */
+  $('tVocab').addEventListener('click', () => { try { localStorage.setItem('cungmy_study_level_v1', LEVELS[lv].vocab); } catch {} });
+  const F = [['#fff', '#1a223b'], ['#f6c3d6', '#1a223b'], ['#c32262', '#fff'], ['#971a4b', '#fff'], ['#1a223b', '#fff']], p = (r, a) => [r * Math.sin(a), -r * Math.cos(a)].map(n => n.toFixed(1)).join(' '), s = 2 * Math.PI / 5;
+  $('wheel').innerHTML = '<circle r="200" fill="#1a223b"/>' + Object.values(LEVELS).map(({ n }, i) => { const a = i * s - s / 2, [x, y] = p(122, i * s).split(' '); return `<path d="M0 0L${p(190, a)}A190 190 0 0 1 ${p(190, a + s)}Z" fill="${F[i][0]}" stroke="#fdeaf1" stroke-width="4"/><text x="${x}" y="${y}" fill="${F[i][1]}">${n}</text>`; }).join('') + '<circle r="32" fill="#fff" stroke="#1a223b" stroke-width="8"/><path d="M-18 -216H18L0 -176Z" fill="#c32262" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'; }
 
 /* ---------- Quiz ---------- */
 const PARTS = ['Nghe', 'Từ vựng', 'Câu đúng'];
@@ -127,10 +150,10 @@ async function classView() { const r = await call('results', { cls: T.cls }), us
 
 /* ---------- Chuyển trang ---------- */
 let shown = '';
-function route(first) { const k = location.hash.slice(1) || (first ? HAIMY.START : 'home'); if ($('lvls') && LEVELS[k] && k !== lv) { lv = k; keepLevel(k); levels(); }
+function route(first) { const k0 = location.hash.slice(1) || (first ? HAIMY.START : 'home'), k = k0 === 'tu-hoc' ? 'bai-hoc' : k0; if ($('lvls') && LEVELS[k] && k !== lv) { lv = k; store.set('haimy-lv', k); level(); }
   const v = k === "giao-vien" ? k : k === "quiz" || !$("home") ? "quiz" : "home";
   for (const i of ["home", "quiz", "giao-vien"]) if ($(i)) $(i).hidden = i !== v; document.querySelectorAll('.bar nav a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
-  if (v !== 'quiz' && playing) playing.pause(); if (v === 'quiz') { if (shown !== v) quiz(); } else if (v === 'giao-vien') { if (shown !== v) staff(); } else if (k !== 'home' && $(k)) $(k).scrollIntoView(); if (v !== shown) { if (k === v) scrollTo(0, 0); } shown = v; if (v !== 'home' && voice) hush(); }
+  if (v !== 'quiz' && playing) playing.pause(); if (v === 'quiz') { if (shown !== v) quiz(); } else if (v === 'giao-vien') { if (shown !== v) staff(); } else if (k !== 'home' && $(k)) $(k).scrollIntoView(); if (v !== shown) { if (k === v) scrollTo(0, 0); } shown = v; if (v !== 'home') hush(); }
 addEventListener('hashchange', () => route());
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { if (a.getAttribute('href') === location.hash) { e.preventDefault(); if (a.hash === '#quiz') quiz(); route(); } }));
 const hot = window.claude && claude.hot, boot = d => { if (d && d.K) { K = d.K; } route(true); };

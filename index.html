@@ -1,38 +1,41 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Góc học tập Hải My English</title>
-<meta name="claude:search" content="Góc học tập cho học viên tiếng Anh giao tiếp của Hải My English. Học viên chọn trình độ A0 đến B1+, nghe và nói lại câu mẫu giọng Anh, chạm vào chỗ sai để tự sửa lỗi, rồi mở trang từ vựng và spinner. Có quiz ảnh cho bé và khu giáo viên. Trông như trang vở kẻ ô với nét sửa bài màu đỏ.">
+<meta name="claude:search" content="Góc học tập cho học viên tiếng Anh giao tiếp của Hải My English. Học viên chọn trình độ A0 đến B1+, mở thẻ từ, Word Rush, spinner và video, xem lại 24 buổi học, ôn từ và kiểm tra nhanh theo từng bài rồi đánh dấu đã ôn. Nền trắng và hồng nhạt, chữ xanh navy, chú hamster chạy theo tiến độ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Góc học tập của học viên Hải My English: nghe và nói lại, tự sửa lỗi, ôn từ vựng và quay spinner theo trình độ A0 đến B1+.">
+<meta name="description" content="Góc học tập của học viên Hải My English: xem lại 24 buổi học, ôn từ theo bài, chơi Word Rush và luyện nói theo trình độ A0 đến B1+.">
 <meta property="og:title" content="Góc học tập Hải My English">
-<meta property="og:description" content="Góc học tập của học viên Hải My English: nghe và nói lại, tự sửa lỗi, ôn từ vựng và quay spinner theo trình độ A0 đến B1+.">
+<meta property="og:description" content="Góc học tập của học viên Hải My English: xem lại 24 buổi học, ôn từ theo bài, chơi Word Rush và luyện nói theo trình độ A0 đến B1+.">
 <meta property="og:image" content="https://learnwithla.github.io/haimy-english/img/logo.png">
 <link rel="icon" href="img/icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Patrick+Hand&display=swap">
-<link rel="stylesheet" href="style.css?v=5"></head><body>
-<header class="bar"><div class="in"><a href="#home" aria-label="Trang chủ"><img src="img/logo.png" alt="Hải My English" width="900" height="292"></a><nav aria-label="Menu"><a href="#home">Giao tiếp</a><a href="#quiz">Thiếu nhi</a><a href="#giao-vien">Giáo viên</a></nav></div></header>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css?v=6"></head><body>
+<header class="bar"><div class="in"><a href="#home" aria-label="Trang chủ"><img src="img/logo.png" alt="Hải My English" width="900" height="292"></a><nav aria-label="Menu"><a href="#home">Giao tiếp</a><a href="#quiz">Thiếu nhi</a></nav></div></header>
 
-<main id="home" class="paper">
-<div class="in sheet">
-<section class="open"><h1>Học xong là phải <mark>nói được.</mark></h1><p>Góc luyện tập cho học viên lớp giao tiếp. Chọn trình độ bạn đang học, rồi làm lần lượt bốn phần sau mỗi buổi.</p>
-<div class="lvls" id="lvls" role="group" aria-label="Trình độ"></div><p id="goal" class="goal" aria-live="polite"></p><a class="jump" href="#bai-hoc">Xem lại bài trên lớp</a></section>
+<main id="home">
+<section class="hero"><div class="in"><h1>Hôm nay bạn ôn gì?</h1><div class="lvls" id="lvls" role="group" aria-label="Chọn trình độ"></div><p id="goal" aria-live="polite"></p></div>
+<div class="in"><div class="road" id="road" role="img"><div class="ham"></div><i style="left:50%"><b>Buổi 12: giữa kỳ</b></i><i style="left:100%"><b>Buổi 24: cuối kỳ</b></i></div><p id="prog" class="prog" role="status"></p></div></section>
 
-<section aria-labelledby="t1"><h2 id="t1">1. Nghe và nói lại</h2><p class="lead">Nghe một câu, dừng lại, nói to theo. Lặp đến khi không cần nhìn chữ.</p>
-<label class="slow"><input type="checkbox" id="slow"> Đọc chậm</label><div id="say" class="says"></div></section>
+<section class="in tools" aria-label="Công cụ tự học">
+<a id="tVocab" href="https://learnwithla.github.io/lay-goc-english-w-My/#vocab" target="_blank" rel="noopener"><span class="pic frame"><span class="fc"><b lang="en">hello</b></span></span><b>Ôn từ vựng</b><span>Thẻ từ trình độ <i class="lvn"></i></span></a>
+<a href="https://learnwithla.github.io/lay-goc-english-w-My/word-rush/" target="_blank" rel="noopener"><span class="pic frame"><img src="img/scene.jpg" alt=""><span class="ham"></span></span><b>Word Rush</b><span>Chọn thẻ <i class="lvn"></i> trong game</span></a>
+<a id="spin" target="_blank" rel="noopener"><span class="pic frame"><svg class="wheel" id="wheel" viewBox="-205 -218 410 425" aria-hidden="true"></svg></span><b>Nói phản xạ</b><span>Spinner trình độ <i class="lvn"></i></span></a>
+<a href="https://www.facebook.com/groups/1627667231575502" target="_blank" rel="noopener"><span class="pic frame"><span class="vid"></span></span><b>Video bài giảng</b><span>Ngữ pháp và phát âm, trong nhóm Facebook</span></a>
+</section>
 
-<section aria-labelledby="t2"><h2 id="t2">2. Tự sửa lỗi</h2><p class="lead">Mỗi câu có một chỗ sai. Chạm vào chỗ đó để sửa và xem vì sao.</p><ol id="fix" class="fixes"></ol><p id="fixn" class="goal" role="status"></p></section>
+<section class="band" id="bai-hoc"><div class="in"><h2>24 buổi của trình độ <span class="lvn"></span></h2><p class="lead">Mở buổi vừa học, lật thẻ từ, làm kiểm tra nhanh rồi đánh dấu đã ôn.</p><div id="less" class="less"></div></div></section>
 
-<section class="tools"><div><div class="pic frame"><img src="img/scene.jpg" alt="Khu rừng trong game Word Rush"><div class="ham" aria-hidden="true"></div></div><h2>3. Ôn từ vựng</h2><p>Lật thẻ từ, tự kiểm tra và chơi Word Rush trên trang Ôn Tập Từ Vựng Cùng My. Chọn đúng trình độ <b class="lvn"></b> khi vào trang.</p><div class="acts"><a class="btn" href="https://learnwithla.github.io/lay-goc-english-w-My/#home" target="_blank" rel="noopener">Ôn từ vựng</a><a class="btn two" href="https://learnwithla.github.io/lay-goc-english-w-My/word-rush/" target="_blank" rel="noopener">Word Rush</a></div></div>
-<div><div class="pic frame"><svg class="wheel" id="wheel" viewBox="-205 -218 410 425" aria-hidden="true"></svg></div><h2>4. Nói phản xạ</h2><p>Quay một câu hỏi, nghĩ vài giây rồi trả lời thành tiếng. Ghi âm và nghe lại để tự nhận ra lỗi.</p><a class="btn" id="spin" target="_blank" rel="noopener">Mở spinner</a></div></section>
+<section class="in two"><div id="kiem-tra"><h2>Bài kiểm tra</h2>
+<table><thead><tr><th></th><th>Giữa kỳ</th><th>Cuối kỳ</th></tr></thead><tbody><tr><th>Khi nào</th><td>Buổi 12</td><td>Buổi 24</td></tr><tr><th>Tỷ trọng</th><td>20%</td><td>40%</td></tr><tr><th>Nghe, đọc, viết</th><td>Google Form, 30 phút</td><td>Google Form, 30 phút</td></tr><tr><th>Nói</th><td>Trực tiếp với giáo viên</td><td>Cùng đề với buổi 1, để thấy mình tiến bộ</td></tr></tbody></table>
+<p>40% còn lại: chuyên cần 20% (đi học, nộp bài tập) và quá trình 20% (quiz mỗi chủ đề, Wayground).</p></div>
+<div><h2>Tự học 15 phút mỗi ngày</h2><ol class="steps"><li><b>5 phút</b> lật thẻ từ của buổi vừa học, nghe và đọc to theo.</li><li><b>5 phút</b> làm kiểm tra nhanh. Từ nào sai thì lật lại.</li><li><b>5 phút</b> quay spinner và trả lời thành tiếng.</li></ol>
+<h2 class="sup">Cần hỗ trợ?</h2><p>Quên link, thiếu tài liệu hay chưa hiểu bài, nhắn cho lớp nhé.</p><div class="acts"><a class="btn" href="https://zalo.me/0383079320" target="_blank" rel="noopener">Nhắn Zalo</a><a class="btn two" href="https://www.facebook.com/groups/1627667231575502" target="_blank" rel="noopener">Hỏi trong nhóm</a></div></div></section>
 
-<section class="note2" id="bai-hoc"><h2>Xem lại bài trên lớp</h2><p>20 bài theo 10 chủ đề của trình độ <b class="lvn"></b>. Buổi 11 và 23 ôn tập, buổi 12 và 24 kiểm tra.</p><div id="less" class="less"></div><p>Video ngữ pháp và phát âm nằm trong nhóm Facebook của lớp.</p><a class="btn two" href="https://www.facebook.com/groups/1627667231575502" target="_blank" rel="noopener">Nhóm Học Tiếng Anh cùng Ms My</a></section>
-
-<section class="kid"><div class="three frame"><img src="img/burger.jpg" alt="Bánh burger"><img src="img/apple.jpg" alt="Táo xanh"><img src="img/grapes.jpg" alt="Chùm nho"></div><div><h2>Lớp thiếu nhi</h2><p>Quiz ảnh có giọng đọc, làm được trên điện thoại. Bé vào bằng mã lớp và mã PIN cô phát.</p><a class="btn" href="#quiz">Vào quiz cho bé</a></div></section>
-</div>
-<footer><div class="in"><p><b>Góc học tập Hải My English</b></p><p>Tìm hiểu khóa học và đăng ký tại <a href="https://haimyenglish.com/">haimyenglish.com</a></p><p><a href="#giao-vien">Giáo viên đăng nhập</a></p><p class="cr">Ảnh món ăn: Unsplash, qua Jetsnack (Android) và Material UI. Giọng đọc được tạo bằng máy.</p></div></footer>
+<footer><div class="in"><p><b>Hải My English</b></p><p><a href="https://haimyenglish.com/">haimyenglish.com</a></p><p class="gvl"><a href="#giao-vien">Cổng giáo viên</a></p></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
 </main>
 
 <main id="quiz" class="app" hidden></main>
 <main id="giao-vien" class="app" hidden></main>
-<script src="config.js?v=5"></script><script src="core.js?v=5"></script><script src="levels.js?v=5"></script><script src="lessons.js?v=5"></script><script src="data.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script><script src="core.js?v=6"></script><script src="levels.js?v=6"></script><script src="lessons.js?v=6"></script><script src="words.js?v=6"></script><script src="data.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>
