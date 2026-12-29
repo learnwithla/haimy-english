@@ -95,3 +95,5 @@ dialog{border:0;border-radius:24px;padding:0;width:min(94vw,520px);max-height:94
 table{width:100%;border-collapse:collapse;font-size:16px}th{text-align:left;font-size:14px;font-weight:600}th,td{padding:10px 6px;border-top:2px solid var(--blush);vertical-align:top}thead th{border:0}td:not(:first-child),th:not(:first-child){text-align:right}td small{display:block;font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 td .link{text-align:left}
+
+.secret .msg{white-space:pre-line;overflow-wrap:anywhere;margin:10px 0 14px}
