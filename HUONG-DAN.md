@@ -14,7 +14,7 @@ Cần: tài khoản Google giữ dữ liệu của trung tâm và tài khoản G
 2. Đợi vài phút, tải lại https://learnwithla.github.io/haimy-english/. Dòng "Bản thử" biến mất là đã kết nối.
 
 ## C. Dùng lần đầu
-1. Vào website > **Giáo viên**, đăng nhập `quanly`, đổi mật khẩu.
+1. Vào website > **Cổng giáo viên** (cuối trang), đăng nhập `quanly`, đổi mật khẩu.
 2. Tab **Tài khoản giáo viên**: tạo tài khoản, gửi tên đăng nhập và mật khẩu tạm cho giáo viên.
 3. Tab **Lớp học**: tạo lớp, chọn khóa và giáo viên.
 4. Giáo viên thêm tên bé, chép danh sách PIN gửi phụ huynh.
@@ -23,5 +23,6 @@ Cần: tài khoản Google giữ dữ liệu của trung tâm và tài khoản G
 ## Lưu ý
 - Chỉ dùng tên gọi của bé. Ai có mã lớp sẽ thấy danh sách tên, nhưng không thấy PIN hay điểm.
 - Không sửa tay file "Dữ liệu (không sửa tay)" và không chia sẻ file này.
+- Quên mật khẩu `quanly`: trong Apps Script chọn hàm `datLaiMatKhau`, bấm Run, xem mật khẩu tạm mới ở Execution log.
 - Sai mật khẩu hoặc PIN 5 lần sẽ khóa 10 phút.
 - Sửa `Code.gs` xong phải Deploy > Manage deployments > Edit > New version để giữ nguyên link.

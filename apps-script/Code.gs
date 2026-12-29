@@ -164,3 +164,11 @@ function db_() {
   };
   return db;
 }
+
+/** Quên mật khẩu quản lý: chọn hàm này rồi bấm Run. Mật khẩu tạm hiện ngay bên dưới. */
+function datLaiMatKhau() {
+  var db = db_(), pass = db.random(12), salt = db.random(16), h = salt + ':' + pass;
+  for (var i = 0; i < 3000; i++) h = CORE.sha256(salt + h);
+  db.set('users', 'quanly', { salt: salt, hash: h, temp: '1', active: '1', fails: '0', lock: '' });
+  Logger.log('Tên đăng nhập: quanly\nMật khẩu tạm: ' + pass);
+}
