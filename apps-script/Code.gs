@@ -58,7 +58,8 @@ var CORE = (function () {
         guard('users', u, function () { return u.hash === passHash(u.salt, String(p.pass || '')); }, bad);
         return { token: session(u.id, 'staff', 12), me: out(u) }; }
       case 'me': return { me: out(staff()) };
-      case 'guides': staff(); return { guides: db.guides ? db.guides() : [] };
+      case 'guides': { var gu = staff(), mine = {}; db.all('classes').forEach(function (c) { if (c.teacher === gu.id) mine[c.course] = true; });
+        return { guides: (db.guides ? db.guides() : []).filter(function (g) { return gu.role === 'admin' || mine[g.name] === true; }) }; }
       case 'logout': { var s = p.token && find('sessions', sha256(String(p.token))); if (s) db.set('sessions', s.id, { exp: '0' }); return {}; }
       case 'changePass': { var me = staff(), np = String(p.pass || '');
         guard('users', me, function () { return me.hash === passHash(me.salt, String(p.old || '')); }, 'Mật khẩu hiện tại chưa đúng.');

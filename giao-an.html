@@ -2,19 +2,20 @@
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Giáo án Hải My English</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:20px;text-align:center;background:#fdeaf1;color:#1a223b;font:600 18px/1.5 "Be Vietnam Pro",system-ui,sans-serif}a{color:#971a4b}</style></head>
 <body><p id="t" role="status">Đang mở giáo án…</p>
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script>
 /* Giáo án không nằm trong kho code này. Trang chỉ mở được khi giáo viên đã đăng nhập. */
 (async () => {
   const say = m => { const a = document.createElement('a'); a.href = './#giao-vien'; a.textContent = 'Đến trang đăng nhập giáo viên'; document.getElementById('t').textContent = m; document.body.append(a); };
   try {
     const id = location.hash.slice(1), token = sessionStorage.getItem('gv'); if (!token) return say('Hãy đăng nhập rồi mở lại giáo án.');
+    const ask = async () => { const r = await (await fetch(HAIMY.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'guides', data: { token } }) })).json(); if (r.error) throw r; return r.guides; };
     let list; try { list = JSON.parse(sessionStorage.getItem('gvc'))['["guides"]'].guides; } catch {}
-    if (!list) { const r = await (await fetch(HAIMY.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'guides', data: { token } }) })).json(); if (r.error) return say(r.error); list = r.guides; }
-    const g = list.find(x => x.id === id); if (!g) return say('Không tìm thấy giáo án này.');
+    let g = (list || []).find(x => x.id === id); if (!g) g = (await ask()).find(x => x.id === id);
+    if (!g) return say('Bạn chưa được giao lớp của khóa này nên chưa xem được giáo án.');
     const bytes = Uint8Array.from(atob(g.data.slice(1)), c => c.charCodeAt(0));
     const html = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     document.open(); document.write(html); document.close();
-  } catch (e) { say('Chưa mở được giáo án. Kiểm tra mạng rồi thử lại.'); }
+  } catch (e) { say(e.error || 'Chưa mở được giáo án. Kiểm tra mạng rồi thử lại.'); }
 })();
 </script></body></html>
