@@ -97,3 +97,4 @@ table{width:100%;border-collapse:collapse;font-size:16px}th{text-align:left;font
 td .link{text-align:left}
 
 .secret .msg{white-space:pre-line;overflow-wrap:anywhere;margin:10px 0 14px}
+#sync{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:600;z-index:9;max-width:92vw}
