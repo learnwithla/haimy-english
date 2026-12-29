@@ -1,0 +1,90 @@
+/* Hải My English: bộ design chung */
+:root{color-scheme:light;--navy:#1a223b;--pink:#c32262;--deep:#971a4b;--blush:#fdeaf1;--rose:#f6c3d6;--ok:#14804a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth}html,body{min-height:100%}
+body{margin:0;background:#fff;color:var(--navy);font:400 17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:800;line-height:1.15;text-wrap:balance}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
+img{max-width:100%;display:block}ul{list-style:none;margin:0;padding:0}
+:focus-visible{outline:4px solid var(--navy);outline-offset:3px}h1:focus,h2:focus{outline:0}
+.in{width:min(100%,1080px);margin-inline:auto;padding-inline:20px}
+.bar{background:#fff;border-bottom:3px solid var(--blush)}
+.bar .in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px}
+.bar img{width:128px;height:auto}.bar nav{display:flex;gap:2px}
+.bar nav a{display:grid;place-items:center;min-height:44px;padding:0 11px;color:inherit;font-weight:600;font-size:15px;text-decoration:none;border-radius:12px;white-space:nowrap}
+.bar nav a[aria-current]{background:var(--blush);color:var(--deep)}
+@media(max-width:620px){.bar .wide{display:none!important}.bar img{width:108px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:12px 24px;border-radius:16px;font-weight:800;text-decoration:none;background:var(--pink);color:#fff;text-align:center}
+.btn.two{background:var(--blush);color:var(--deep)}.btn.white{background:#fff;color:var(--deep)}.btn.sm{min-height:44px;padding:8px 14px;border-radius:12px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.frame{border-radius:24px;overflow:hidden}.acts{display:flex;flex-wrap:wrap;gap:10px}
+.track{position:relative;height:74px;border-bottom:6px solid var(--pink)}
+.ham{position:absolute;bottom:-14px;width:84px;height:84px;background:url(img/run.png) 0 0/400% 100%;animation:run .5s steps(4) infinite}
+@keyframes run{to{background-position:133.333% 0}}
+label,.lab{display:block;font-weight:600;margin-bottom:6px}
+input,select,textarea{width:100%;min-height:54px;border:2px solid var(--rose);border-radius:14px;background:#fff;padding:8px 14px;font-size:17px;font-weight:600}
+input::placeholder,textarea::placeholder{color:#6d6470;font-weight:400}
+.err{color:#a3152c;font-weight:600}.soft{color:#5d5866}
+.f{display:grid;gap:14px}
+/* landing */
+.hero{background:var(--blush);padding-top:clamp(30px,5vw,60px);overflow:hidden}
+.hero .in{display:grid;gap:26px 56px;align-items:center}
+.hero h1{font-size:clamp(35px,6.4vw,58px)}.hero p{margin:14px 0 22px;max-width:46ch}
+.hero .me{aspect-ratio:1;max-width:360px;width:100%;justify-self:center}.hero .me img{width:100%;height:100%;object-fit:cover}
+.hero .track{margin-top:22px}.hero .track .ham{animation:run .5s steps(4) infinite,go 14s linear infinite}
+@keyframes go{from{left:-90px}to{left:100%}}
+.sec{padding-block:clamp(36px,6vw,72px);scroll-margin-top:8px}.sec.b{background:var(--blush)}
+.sec h2{font-size:clamp(28px,4.6vw,42px)}.lead{margin-top:10px;max-width:58ch}
+.path{margin-top:26px;display:grid;gap:4px}
+.path>div{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 20px;padding:12px 0;border-top:3px solid var(--blush)}
+.path b{font-size:19px;display:block}.path .yr{position:relative;height:40px;background:repeating-linear-gradient(90deg,var(--rose) 0 2px,transparent 2px calc(100%/7))}
+.path .yr i{position:absolute;top:3px;height:34px;border-radius:10px;background:var(--pink);color:#fff;font-style:normal;font-weight:800;font-size:14px;display:grid;place-items:center;white-space:nowrap}
+.duo{display:grid;gap:26px clamp(28px,5vw,64px);align-items:center}.duo+.duo{margin-top:clamp(36px,6vw,64px)}
+.txt{display:grid;gap:14px;justify-items:start}
+.pic{position:relative;aspect-ratio:4/3;background:var(--blush)}.pic>img{width:100%;height:100%;object-fit:cover}.sec.b .pic{background:#fff}
+.pic .ham{left:58%;bottom:21%;width:26%;height:auto;aspect-ratio:1}
+.three{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:1fr 1fr;gap:6px}.three img{width:100%;height:100%;object-fit:cover}.three img:first-child{grid-row:span 2}
+.wheel{position:absolute;inset:4%;width:92%;height:92%}
+.wheel text{font:800 34px "Be Vietnam Pro",system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.wheel a:hover path{opacity:.85}.wheel a:focus-visible{outline:0}.wheel a:focus-visible path{stroke:var(--navy);stroke-width:9}
+.lv{display:grid;gap:0;width:100%}.lv li{display:grid;grid-template-columns:3em minmax(0,1fr);gap:12px;padding:10px 0;border-top:2px solid var(--rose)}.lv b{font-size:19px;color:var(--deep)}
+footer{background:var(--navy);color:#fff;padding-block:34px}footer .in{display:grid;gap:14px}footer a{color:#fff}footer .cr{font-size:13px}
+@media(min-width:760px){.hero .in{grid-template-columns:1.25fr 1fr}.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.path>div{grid-template-columns:300px minmax(0,1fr);align-items:center}}
+/* quiz + giáo viên */
+.app{background:var(--blush);min-height:calc(100vh - 79px)}
+.wrap{width:min(100%,720px);min-height:calc(100vh - 79px);margin:0 auto;padding:22px 20px 26px;display:flex;flex-direction:column;gap:16px}
+.wrap.big{width:min(100%,980px)}.wrap h1{font-size:clamp(28px,6.4vw,42px)}
+.note{background:#fff;border-radius:14px;padding:10px 14px;font-size:15px}
+.card{background:#fff;border-radius:20px;padding:18px;display:grid;gap:14px}
+.pickn{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.pickn button,.units button{min-height:60px;border-radius:16px;background:#fff;border:2px solid var(--rose);font-weight:800;font-size:18px;padding:8px 14px}
+.pin{letter-spacing:.5em;text-align:center;font-size:30px;font-weight:800}
+.units{display:grid;gap:10px}.units button{display:flex;align-items:center;gap:14px;text-align:left;padding:8px}.units img{width:76px;height:64px;object-fit:cover;border-radius:12px;flex:none}.units small{display:block;font-weight:400;font-size:14px}
+#run{height:60px;flex:none;border-bottom-width:5px}#run .ham{width:70px;height:70px;bottom:-12px;transition:left .6s;animation-play-state:paused}#run .ham.on{animation-play-state:running}
+#run i{position:absolute;right:0;bottom:0;width:26px;height:44px;border-left:5px solid var(--navy)}#run i::after{content:"";position:absolute;left:0;top:0;width:22px;height:17px;background:var(--navy);clip-path:polygon(0 0,100% 50%,0 100%)}
+.meta{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+#q{font-size:clamp(23px,5.4vw,31px);text-align:center}
+#qp{position:relative;align-self:center;background:#fff;line-height:0;width:min(100%,38vh);min-width:210px}#qp img{width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+#qp.tap{cursor:pointer;outline:5px dashed var(--pink);outline-offset:4px}#qp b{position:absolute;width:40px;height:40px;margin:-20px;border-radius:50%;border:5px solid #fff;pointer-events:none}
+#ans{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#ans button{min-height:64px;border-radius:18px;background:#fff;border:3px solid var(--rose);font-size:clamp(16px,4.6vw,20px);font-weight:800;padding:8px}
+#ans.line{grid-template-columns:minmax(0,1fr)}
+#ans.photo{gap:14px}#ans.photo button{padding:0;overflow:hidden;aspect-ratio:1;border-width:5px}#ans.photo img{width:100%;height:100%;object-fit:cover}
+@media(max-width:520px){#ans.photo{grid-template-columns:repeat(2,minmax(0,1fr))}#ans.photo button:last-child{grid-column:span 2;width:calc(50% - 7px);justify-self:center}}
+#ans.off button{cursor:default;opacity:.5}#ans button.right{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1;animation:pop .35s}#ans button.wrong{background:var(--navy);border-color:var(--navy);color:#fff;opacity:1}
+#ans.spell{grid-template-columns:minmax(0,1fr)}.row{display:flex;gap:8px;justify-content:center}
+.row span,#ans .row button{flex:0 1 66px;height:58px;min-height:0;padding:0;border-radius:14px;font-size:26px;font-weight:800;display:grid;place-items:center}
+.row span{border:3px dashed var(--pink)}.row span.full{background:#fff;border-style:solid}.row span.right{background:var(--ok);border-color:var(--ok);color:#fff}#ans .row button[disabled]{visibility:hidden}
+#foot{margin-top:auto;min-height:60px;display:flex;align-items:center;gap:14px}#foot p{flex:1;font-weight:600;font-size:18px;line-height:1.35}
+@keyframes pop{50%{scale:1.05}}
+.score{font-size:clamp(84px,24vw,130px);font-weight:800;line-height:1;color:var(--pink)}.score small{font-size:.28em;color:var(--navy)}
+.bars{display:grid;gap:12px}.bars div{display:grid;grid-template-columns:7.6em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:600}.bars u{height:18px;border-radius:9px;background:var(--blush);overflow:hidden;text-decoration:none}.app>.wrap>.bars u{background:#fff}.bars u i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{min-height:46px;padding:8px 18px;border-radius:14px;background:#fff;font-weight:800}.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:2px solid var(--blush);padding-top:12px}.li>div:first-child{flex:1 1 180px}.li b{font-size:18px;overflow-wrap:anywhere}.li small{display:block;font-size:14px}
+.secret{background:var(--navy);color:#fff;border-radius:16px;padding:16px;display:grid;gap:8px;justify-items:start}.secret code{font:800 24px/1.4 ui-monospace,monospace;user-select:all;overflow-wrap:anywhere}
+.g2{display:grid;gap:12px}@media(min-width:640px){.g2{grid-template-columns:1fr 1fr;align-items:end}.g3{grid-template-columns:1fr 1fr 1fr}}
+.kpi{display:flex;flex-wrap:wrap;gap:8px 34px}.kpi b{font-size:34px;line-height:1.1;display:block;color:var(--pink)}
+table{width:100%;border-collapse:collapse;font-size:16px}th{text-align:left;font-size:14px;font-weight:600}th,td{padding:10px 6px;border-top:2px solid var(--blush);vertical-align:top}thead th{border:0}td:not(:first-child),th:not(:first-child){text-align:right}td small{display:block;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.hero .track .ham{left:55%}}
+td .link{text-align:left}
