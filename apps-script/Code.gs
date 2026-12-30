@@ -154,7 +154,7 @@ function db_() {
     random: function (n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, '').slice(0, 12) ; return s.slice(0, n); },
     canSetup: false,
     /* Giáo án nằm trong một Google Sheet riêng, chỉ trả về sau khi giáo viên đăng nhập */
-    guides: function () { return SpreadsheetApp.openById('1-330mYUlnD43vjodztRnflDWOfTr-fG6_dUX7odeRMA').getSheets()[0].getDataRange().getDisplayValues().slice(1).map(function (r) { return { id: r[0], name: r[1], book: r[2], n: r[3], data: r[4] }; }); },
+    guides: function () { return SpreadsheetApp.openById('1TOO61DEvSeBOjv4kxkyKXvIVHitN7Duy2Qh0RV4VNqc').getSheets()[0].getDataRange().getDisplayValues().slice(1).map(function (r) { return { id: r[0], name: r[1], book: r[2], n: r[3], data: r[4] }; }); },
     /* Mỗi lớp có một Google Sheet riêng cho giáo viên */
     onResult: function (kid, cls, r) {
       try {
