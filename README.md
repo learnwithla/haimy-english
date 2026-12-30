@@ -6,6 +6,7 @@ Website: https://learnwithla.github.io/haimy-english/
 
 - `index.html`, `style.css`, `app.js`: 24 buổi học theo trình độ, thẻ từ, kiểm tra nhanh, quiz thiếu nhi, khu giáo viên
 - `levels.js`: tên, mục tiêu và spinner của từng trình độ
+- `tin-nhan.js`: lời văn các tin nhắn Zalo và nghĩa từ hay sai
 - `words.js`: từ, nghĩa và file đọc của từng buổi
 - `lessons.js`: danh sách bài học theo giáo trình
 - `data.js`: khóa học và câu hỏi quiz (sửa câu hỏi ở đây)
