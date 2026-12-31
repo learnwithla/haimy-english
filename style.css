@@ -148,3 +148,8 @@ body:has(#giao-vien:not([hidden])) .bar .in{width:min(100%,1200px)}body:has(#gia
 .ct{background:var(--blush);border-radius:16px;padding:16px 18px;display:grid;gap:12px}.ct p{font-size:17px;line-height:1.5}.ct b{font-size:15px}
 .giai{background:#fef2f2;color:#7f1d1d;border-radius:14px;padding:12px 16px;line-height:1.5}.giai.dung{background:#ecfdf3;color:#14532d}.giai small{color:inherit;font-size:15px}.dl .cau{font-size:20px;font-weight:600}.dl form .btn{width:100%}
 .xep{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;border:2px dashed var(--rose);border-radius:14px;padding:8px}.xep.chu{border:0;padding:0}.xep button{min-height:46px;padding:6px 14px;border-radius:12px;background:var(--blush);font-weight:600;font-size:17px}.xep .right{background:var(--ok);color:#fff}.xep .wrong{background:var(--navy);color:#fff}
+/* Ba khu: Tự học, Lớp giao tiếp, Thiếu nhi. Điện thoại: menu thành một hàng riêng, ba nút bằng nhau */
+@media(max-width:560px){.bar .in{flex-wrap:wrap;gap:0 4px;padding-top:10px;min-height:0}.bar nav{width:100%;gap:4px;padding:6px 0 8px}.bar nav a{flex:1 1 auto;font-size:15px}}
+.vaolop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:600px;margin-top:18px;background:var(--navy);color:#fff;text-decoration:none;border-radius:18px;padding:16px 18px;line-height:1.45}.vaolop span{flex:1 1 220px}.vaolop b{display:block;font-size:18px}.vaolop i{font-style:normal;font-weight:800;background:#fff;color:var(--navy);border-radius:12px;padding:11px 18px}
+.loi{display:flex;flex-wrap:wrap;gap:10px}.loi .btn{flex:1 1 150px;background:#fff}.thi h2{font-size:22px}
+.app .soft a{color:var(--deep);font-weight:600}
