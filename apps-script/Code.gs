@@ -57,7 +57,15 @@ var CORE = (function () {
       var n = Number(r.fails || 0) + 1; db.set(t, r.id, n >= 5 ? { fails: '0', lock: String(now + 10 * MIN) } : { fails: String(n) }); fail(msg); };
     var setPass = function (id, pass, temp) { var s = db.random(16); db.set('users', id, { salt: s, hash: passHash(s, pass), temp: temp ? '1' : '', fails: '0', lock: '' }); };
     var out = function (u) { return { id: u.id, name: u.name, role: u.role, temp: u.temp === '1', active: u.active === '1' }; };
-    var docs = function (c) { return (db.links ? db.links() : []).filter(function (l) { return /^https:\/\/(drive|docs)\.google\.com\//.test(l.url) && (l.code === c.name || l.code === c.course); }).map(function (l) { return { t: l.code === c.name ? 'Thư mục lớp ' + c.name : 'Giáo trình ' + c.course, u: l.url }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; }); };
+    /* Khóa tra link thư mục: lớp nhóm dùng mã A0.40, lớp khác dùng mã máy tạo để không lẫn khi trùng tên */
+    var lk = function (c) { return /\.\d+$/.test(c.name) ? c.name : c.id; };
+    /* Quyền Drive một giáo viên cần có: giáo trình của trình độ đang dạy (xem) và thư mục lớp (sửa). Chỉ tính lớp đã duyệt. */
+    var cap = function (uid) { if (!db.capQuyen) return ''; var u = find('users', uid); if (!u) return ''; var want = {}, L = db.links();
+      if (u.active === '1' && u.email && u.mailok === '1') db.all('classes').forEach(function (c) { if (c.teacher !== uid || c.ok !== '1') return; L.forEach(function (l) { if (l.code === c.course) want[l.url] = want[l.url] || 'xem'; if (l.code === lk(c)) want[l.url] = 'sua'; }); });
+      var warn = ''; db.all('grants').forEach(function (g) { if (g.user !== uid || g.on !== '1') return; if (want[g.url] === g.role && g.email === u.email) { delete want[g.url]; return; } if (db.capQuyen(g.url, g.email, g.role, false)) db.set('grants', g.id, { on: '' }); });
+      Object.keys(want).forEach(function (url) { var k = db.capQuyen(url, u.email, want[url], true); if (k === 'moi') db.add('grants', { id: newId(), user: uid, email: u.email, url: url, role: want[url], on: '1' }); else if (!k) warn = 'Chưa cấp được quyền Drive cho ' + u.email + '. Kiểm tra đây có phải tài khoản Google không.'; }); return warn; };
+    var folder = function (c) { if (!db.taoThuMuc || db.links().some(function (l) { return l.code === lk(c); })) return; var t = find('users', c.teacher); db.taoThuMuc(c, lk(c), t ? t.name : ''); };
+    var docs = function (c) { return (db.links ? db.links() : []).filter(function (l) { return /^https:\/\/(drive|docs)\.google\.com\//.test(l.url) && (l.code === lk(c) || l.code === c.course); }).map(function (l) { return { t: l.code === lk(c) ? 'Thư mục lớp ' + c.name : 'Giáo trình ' + c.course, u: l.url }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; }); };
     var addUser = function (id, name, role) { id = String(id || '').trim().toLowerCase(); name = clean(name);
       if (!/^[a-z0-9._]{3,24}$/.test(id)) fail('Tên đăng nhập gồm 3 đến 24 ký tự: chữ không dấu, số, dấu chấm.');
       if (!name) fail('Chưa nhập tên.'); if (find('users', id)) fail('Tên đăng nhập này đã có.');
@@ -83,23 +91,28 @@ var CORE = (function () {
         db.all('sessions').forEach(function (x) { if (x.user === me.id && x.kind === 'staff' && x.id !== keep && x.exp !== '0') db.set('sessions', x.id, { exp: '0' }); });
         return { me: out(find('users', me.id)) }; }
 
-      case 'teachers': admin(); return { teachers: db.all('users').map(out) };
+      case 'teachers': admin(); return { teachers: db.all('users').map(function (u) { var o = out(u); o.email = u.email || ''; o.mailok = u.mailok === '1'; return o; }) };
+      case 'duyetMail': { admin(); var dm = find('users', p.user); if (!dm || !dm.email) fail('Giáo viên này chưa nhập email.'); db.set('users', dm.id, { mailok: '1' }); return { warn: cap(dm.id) }; }
+      case 'duyetLop': { admin(); var dl = find('classes', p.cls); if (!dl || !dl.teacher) fail('Lớp này chưa có giáo viên.'); db.set('classes', dl.id, { ok: '1' }); folder(find('classes', dl.id)); return { warn: cap(dl.teacher) }; }
       case 'addTeacher': { admin(); var t = addUser(p.user, p.name, 'teacher'), tp = tempPass(); setPass(t, tp, true); return { user: t, pass: tp }; }
       case 'resetTeacher': { var ad = admin(), r = find('users', p.user); if (!r) fail('Không tìm thấy tài khoản.'); if (r.id === ad.id) fail('Hãy dùng mục Đổi mật khẩu cho tài khoản của bạn.');
         var rp = tempPass(); setPass(r.id, rp, true); db.all('sessions').forEach(function (x) { if (x.user === r.id && x.kind === 'staff') db.set('sessions', x.id, { exp: '0' }); }); return { user: r.id, pass: rp }; }
-      case 'lockTeacher': { var am = admin(), l = find('users', p.user); if (!l || l.id === am.id) fail('Không khóa được tài khoản này.'); db.set('users', l.id, { active: p.active ? '1' : '' }); return {}; }
+      case 'lockTeacher': { var am = admin(), l = find('users', p.user); if (!l || l.id === am.id) fail('Không khóa được tài khoản này.'); db.set('users', l.id, { active: p.active ? '1' : '' }); return { warn: cap(l.id) }; }
 
       case 'classes': { var m = staff(), all = db.all('students'); return { classes: db.all('classes').filter(function (c) { return m.role === 'admin' || c.teacher === m.id; })
-        .map(function (c) { return { id: c.id, name: c.name, course: c.course, teacher: c.teacher, sheet: m.role === 'admin' ? c.sheet || '' : '', claimed: Number(c.claimed || 0), docs: docs(c), n: all.filter(function (x) { return x.cls === c.id; }).length }; }) }; }
-      case 'addClass': { admin(); var nm = clean(p.name, 20); if (!nm) fail('Chưa nhập tên lớp.'); if (!find('users', p.teacher)) fail('Chưa chọn giáo viên.');
-        var base = nm.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6) || 'LOP', code; do { code = base + pin().slice(1); } while (find('classes', code));
-        db.add('classes', { id: code, name: nm, course: clean(p.course, 20), teacher: p.teacher, sheet: '' }); return { id: code }; }
+        .map(function (c) { return { id: c.id, name: c.name, course: c.course, teacher: c.teacher, sheet: m.role === 'admin' ? c.sheet || '' : '', claimed: Number(c.claimed || 0), ok: c.ok === '1', docs: docs(c), n: all.filter(function (x) { return x.cls === c.id; }).length }; }) }; }
+      case 'addClass': { admin(); var nm = clean(p.name, 34); if (!nm) fail('Chưa nhập tên lớp.'); if (!find('users', p.teacher)) fail('Chưa chọn giáo viên.');
+        var gc = codes(nm), crs = clean(p.course, 20), one = /^1[:\-]1\s*/.test(nm), code; if (gc.ok.length === 1 && !gc.bad.length) { nm = gc.ok[0].code; crs = gc.ok[0].course; if (db.all('classes').some(function (y) { return y.name === nm; })) fail('Lớp ' + nm + ' đã có trên trang. Đổi giáo viên ở thẻ lớp.'); code = ascii(crs) + 'N' + nm.split('.').pop(); }
+        else { if (one) { var hv1 = nm.replace(/^1[:\-]1\s*/, ''); if (!hv1) fail('Gõ tên học viên sau 1:1.'); nm = '1:1 ' + hv1; } else if (ADULT.indexOf(crs) >= 0) fail('Lớp nhóm gõ mã dạng A0.40. Lớp một học viên gõ 1:1 rồi tên, ví dụ 1:1 Lan Anh.'); do { code = (one ? ascii(crs) + ascii(hv1).slice(0, 8) : ascii(nm).slice(0, 6) || 'LOP') + pin().slice(1); } while (find('classes', code)); }
+        db.add('classes', { id: code, name: nm, course: crs, teacher: p.teacher, sheet: '', claimed: '', ok: '1' }); if (one) db.add('students', { id: newId(), cls: code, name: hv1, pin: pin(), fails: '0', lock: '' });
+        folder(find('classes', code)); return { id: code, warn: cap(p.teacher) }; }
+      case 'moveClass': { admin(); var mv = find('classes', p.cls); if (!mv || !find('users', p.teacher)) fail('Không tìm thấy lớp hoặc giáo viên.'); var was = mv.teacher; db.set('classes', p.cls, { teacher: p.teacher, ok: '1' }); folder(find('classes', p.cls)); if (was && was !== p.teacher) cap(was); return { warn: cap(p.teacher) }; }
       /* Giáo viên tự nhận lớp. Lớp đã có người dạy thì không nhận đè, vì trong đó có PIN và điểm của học viên. */
       case 'claim': { var cu = staff(), g = codes(clean(p.text, 300)), res = { added: [], mine: [], taken: [], bad: g.bad };
         if (!g.ok.length) fail('Chưa đúng mã lớp. Gõ đúng dạng A0.33. Nhiều lớp thì cách nhau bằng dấu phẩy.');
         g.ok.slice(0, 20).forEach(function (x) { var id = ascii(x.course) + '-' + x.code.split('.')[1]; id = id.replace('-', 'N'); var c = db.all('classes').filter(function (y) { return y.name === x.code; })[0];
           if (!c) { db.add('classes', { id: id, name: x.code, course: x.course, teacher: cu.id, sheet: '', claimed: String(now) }); res.added.push(x.code); }
-          else if (c.teacher === cu.id) res.mine.push(x.code); else if (c.teacher) res.taken.push(x.code); else { db.set('classes', c.id, { teacher: cu.id, claimed: String(now) }); res.added.push(x.code); } });
+          else if (c.teacher === cu.id) res.mine.push(x.code); else if (c.teacher) res.taken.push(x.code); else { db.set('classes', c.id, { teacher: cu.id, claimed: String(now), ok: '' }); res.added.push(x.code); } });
         return res; }
       case 'claim1': { var c1u = staff(), hv = clean(p.name, 30), lv = LV.indexOf(p.course) < 0 ? '' : p.course, key = ascii(hv); if (!key) fail('Chưa nhập tên học viên.'); if (!lv) fail('Chưa chọn trình độ.');
         if (db.all('classes').some(function (c) { return c.teacher === c1u.id && c.course === lv && c.name.indexOf('1:1 ') === 0 && ascii(c.name.slice(4)) === key; })) fail('Bạn đã nhận học viên này rồi.');
@@ -107,15 +120,15 @@ var CORE = (function () {
         db.add('classes', { id: id1, name: '1:1 ' + hv, course: lv, teacher: c1u.id, sheet: '', claimed: String(now) }); db.add('students', { id: newId(), cls: id1, name: hv, pin: pin(), fails: '0', lock: '' }); return { id: id1, name: '1:1 ' + hv }; }
       case 'unclaim': { var uc = myClass(staff(), p.cls); if (!uc.claimed) fail('Lớp này do quản lý giao. Nhắn quản lý để đổi.');
         if (db.all('results').some(function (x) { return x.cls === uc.id; }) || (uc.name.indexOf('1:1 ') !== 0 && db.all('students').some(function (x) { return x.cls === uc.id; }))) fail('Lớp đã có học viên hoặc điểm nên không tự bỏ được. Nhắn quản lý để chuyển lớp.');
-        db.set('classes', uc.id, { teacher: '' }); return {}; }
+        var ut = uc.teacher; db.set('classes', uc.id, { teacher: '', ok: '' }); cap(ut); return {}; }
 
       /* Lịch rảnh: đọc và ghi thẳng vào Google Sheet của trung tâm. m = 34 khung nửa tiếng từ 6h, mỗi khung là 7 bit T2 đến CN. */
-      case 'lich': { var lu = staff(); if (!lu.email) return { email: '' }; return { email: lu.email, row: db.lichGet(lu.email) }; }
+      case 'lich': { var lu = staff(); if (!lu.email) return { email: '' }; return { email: lu.email, mailok: lu.mailok === '1', row: db.lichGet(lu.email) }; }
       case 'noiLich': { var nu = staff(), em = String(p.email || '').trim().toLowerCase(), tel = String(p.phone || '').replace(/\D/g, '').slice(-9);
         if (!/^[^\s@<>=]+@[^\s@<>=]+\.[a-z]{2,}$/.test(em)) fail('Email chưa đúng.'); if (tel.length < 9) fail('Số Zalo chưa đúng.');
         if (db.all('users').some(function (x) { return x.email === em && x.id !== nu.id; })) fail('Email này đang gắn với tài khoản khác. Nhắn Zalo cô Lâm Anh.');
         var old = db.lichGet(em); if (old) guard('users', nu, function () { return String(old.phone).replace(/\D/g, '').slice(-9) === tel; }, 'Số Zalo không khớp với lần điền form trước. Kiểm tra lại hoặc nhắn Zalo cô Lâm Anh.');
-        db.set('users', nu.id, { email: em }); return { email: em, row: old || { name: nu.name, phone: '0' + tel, levels: '', form: '', max: '', from: '', note: '', m: [] } }; }
+        db.set('users', nu.id, { email: em, mailok: old ? '1' : '' }); cap(nu.id); return { email: em, row: old || { name: nu.name, phone: '0' + tel, levels: '', form: '', max: '', from: '', note: '', m: [] } }; }
       case 'luuLich': { var su = staff(), L = p.row || {}; if (!su.email) fail('Hãy nhập email và số Zalo trước.');
         var mm = (Array.isArray(L.m) ? L.m : []).slice(0, 34).map(function (x) { return Number(x) & 127; }); if (mm.length !== 34) fail('Lịch chưa đủ khung giờ. Tải lại trang rồi thử lại.');
         var row = { name: clean(L.name, 60), phone: String(L.phone || '').replace(/\D/g, '').slice(0, 11), levels: clean(L.levels, 120), form: clean(L.form, 30), max: clean(L.max, 10), from: /^\d{4}-\d\d-\d\d$/.test(L.from) ? L.from : '', note: clean(L.note, 300) };
@@ -159,7 +172,6 @@ var CORE = (function () {
           if (db.onResult) db.onResult(find('students', a3.student), c4, { time: String(now), unit: z3.id + ' ' + z3.name, score: a3.score, total: a3.total, parts: 'Viết ' + v3 + '/' + Q3[e3].p, missed: '', first: '1' }); }
         var n3 = JSON.parse(a3.answers); return { att: a3.id, name: z3.name, score: Number(a3.score), total: Number(a3.total), wait: action === 'chamViet' ? false : a3.wait === '1', auto: a3.auto === '1', q: Q3.map(function (q, i) { return { t: q.t, q: q.q, p: q.p, got: m3[i], me: q.t === 'mc' ? (q.o[n3[i]] || '') : n3[i] || '', ok: q.t === 'mc' ? q.o[q.k] : q.t === 'tx' ? q.a.slice(0, 2).join(' / ') : '', g: q.g || '' }; }) }; }
 
-      case 'moveClass': { admin(); if (!find('classes', p.cls) || !find('users', p.teacher)) fail('Không tìm thấy lớp hoặc giáo viên.'); db.set('classes', p.cls, { teacher: p.teacher }); return {}; }
       case 'addStudents': { var c1 = myClass(staff(), p.cls), have = db.all('students').filter(function (x) { return x.cls === c1.id; }).map(function (x) { return x.name.toLowerCase(); }), add = 0;
         (p.names || []).slice(0, 40).forEach(function (n) { n = clean(n, 30); if (n && have.indexOf(n.toLowerCase()) < 0) { have.push(n.toLowerCase()); add++; db.add('students', { id: newId(), cls: c1.id, name: n, pin: pin(), fails: '0', lock: '' }); } });
         if (!add) fail('Chưa có tên mới nào được thêm.'); return { added: add }; }
@@ -185,9 +197,10 @@ var CORE = (function () {
 if (typeof module !== 'undefined') module.exports = CORE;
 
 /* ---------- Phần dành cho Google Apps Script ---------- */
-var COLS = { users: ['id', 'name', 'role', 'salt', 'hash', 'temp', 'active', 'fails', 'lock', 'email'], sessions: ['id', 'user', 'kind', 'exp'],
-  classes: ['id', 'name', 'course', 'teacher', 'sheet', 'claimed'], students: ['id', 'cls', 'name', 'pin', 'fails', 'lock'],
+var COLS = { users: ['id', 'name', 'role', 'salt', 'hash', 'temp', 'active', 'fails', 'lock', 'email', 'mailok'], sessions: ['id', 'user', 'kind', 'exp'],
+  classes: ['id', 'name', 'course', 'teacher', 'sheet', 'claimed', 'ok'], students: ['id', 'cls', 'name', 'pin', 'fails', 'lock'],
   results: ['id', 'time', 'cls', 'student', 'unit', 'score', 'total', 'parts', 'missed', 'first'],
+  grants: ['id', 'user', 'email', 'url', 'role', 'on'],
   opens: ['id', 'cls', 'quiz', 'on'], attempts: ['id', 'student', 'cls', 'quiz', 'start', 'due', 'end', 'plays', 'answers', 'marks', 'score', 'total', 'wait', 'void', 'auto'] };
 
 /** Chạy hàm này MỘT lần: tạo bảng dữ liệu và tài khoản quản lý. Mật khẩu tạm hiện trong Execution log. */
@@ -204,7 +217,7 @@ function setup() {
 }
 
 /* Sheet lịch rảnh trung tâm đang dùng. Chỉ ghi vào tab trả lời biểu mẫu, các tab khác tự tính bằng công thức. */
-/* Mã các sheet riêng nằm trong Project Settings, Script Properties: sheetLich, sheetLink, sheetQuiz, sheetGiaoAn. Không ghi vào code vì kho code công khai. */
+/* Mã các sheet riêng nằm trong Project Settings, Script Properties: sheetLich, sheetLink, sheetQuiz, sheetGiaoAn, thuMucLop. Không ghi vào code vì kho code công khai. */
 function prop_(k) { var v = PropertiesService.getScriptProperties().getProperty(k); if (!v) throw new Error('Thiếu Script Property ' + k); return v; }
 var LICH_FORM = 'Câu trả lời biểu mẫu 1', LICH_DS = 'Danh sách giáo viên', LICH_MAX = 70;
 function lichRows_() { return SpreadsheetApp.openById(prop_('sheetLich')).getSheetByName(LICH_DS).getRange(2, 1, 60, 49).getDisplayValues().filter(function (r) { return r[3]; }); }
@@ -216,6 +229,9 @@ function lichCols_(head) { var c = {}, at = function (k, re) { c[k] = head.findI
   at('name', /Họ và tên/); at('phone', /Số điện thoại/); at('email', /Email/); at('levels', /Trình độ/); at('form', /Hình thức/); at('max', /Số buổi tối đa/); at('from', /nhận lớp mới từ/); at('note', /Ghi chú/);
   c.slots = []; for (var i = 0; i < 34; i++) { var s = 360 + i * 30, k = head.findIndex(function (h) { var x = /^7\. .*\[(\d+)h(\d*)\s*-\s*(\d+)h(\d*)\]$/.exec(h); return x && x[1] * 60 + Number(x[2]) === s && x[3] * 60 + Number(x[4]) === s + 30; }); if (k < 0) throw new Error('Sheet lịch thiếu khung giờ ' + s); c.slots.push(k); }
   return c; }
+
+/** Chạy một lần sau khi thêm quyền Drive: Google sẽ hỏi, bấm Cho phép. Hàm này chỉ đọc. */
+function xinQuyenDrive() { var P = JSON.parse(prop_('thuMucLop')); Object.keys(P).forEach(function (k) { Logger.log(k + ': ' + DriveApp.getFolderById(P[k]).getName()); }); }
 
 function doGet() { return json_({ ok: true, app: 'Hải My English' }); }
 
@@ -260,6 +276,15 @@ function db_() {
     bank: function (id) { var L = db.bankList(), i = L.map(function (z) { return z.id; }).indexOf(id); if (i < 0) return null; var ca = CacheService.getScriptCache(), t = ca.get('q' + id); if (!t) { var v = SpreadsheetApp.openById(prop_('sheetQuiz')).getSheets()[0].getRange(i + 2, 1, 1, 8).getDisplayValues()[0]; if (v[0] !== id) throw new Error('Sheet đề lệch dòng ' + id); t = v[7]; ca.put('q' + id, t, 300); }
       var z = L[i], o = { s: JSON.parse(t) }; for (var k in z) o[k] = z[k]; return o; },
     lichUrl: function () { return 'https://docs.google.com/spreadsheets/d/' + prop_('sheetLich') + '/edit?gid=2001#gid=2001'; },
+    /* Thêm hoặc gỡ một email trên thư mục Drive. Trả về 'moi' nếu vừa thêm, 'co' nếu người đó đã có quyền từ trước (không ghi lại, để sau này không gỡ nhầm). */
+    capQuyen: function (url, email, role, on) { try { var f = DriveApp.getFolderById(url.split('/folders/')[1].split(/[?#]/)[0]);
+        if (!on) { role === 'sua' ? f.removeEditor(email) : f.removeViewer(email); return 'go'; }
+        var co = f.getEditors().concat(role === 'xem' ? f.getViewers() : []).some(function (u) { return u.getEmail().toLowerCase() === email; }) || f.getOwner().getEmail().toLowerCase() === email; if (co) return 'co';
+        role === 'sua' ? f.addEditor(email) : f.addViewer(email); return 'moi'; } catch (err) { console.error(err); return ''; } },
+    /* Lớp mới: tạo thư mục cạnh các lớp cũ, mở cho ai có link xem (học viên cần vào), rồi ghi vào sheet link */
+    taoThuMuc: function (c, ma, gv) { try { var P = JSON.parse(prop_('thuMucLop')), key = c.name.indexOf('1:1 ') === 0 ? '1:1' : c.course.split(' ')[0], f = DriveApp.getFolderById(P[key] || P.khac).createFolder(c.name + (gv ? '. ' + gv : ''));
+        f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); var s = SpreadsheetApp.openById(prop_('sheetLink')).getSheets()[0], n = s.getLastRow() + 1; s.getRange(n, 1, 1, 3).setNumberFormat('@').setValues([[ma, gv, f.getUrl()]]);
+        db.links().push({ code: ma, url: f.getUrl() }); CacheService.getScriptCache().remove('links'); } catch (err) { console.error(err); } },
     lichAll: function () { return lichRows_().map(lichRow_); },
     lichGet: function (email) { var r = lichRows_().filter(function (x) { return x[3].trim().toLowerCase() === email; })[0]; if (!r) return null; var o = lichRow_(r), v = SpreadsheetApp.openById(prop_('sheetLich')).getSheetByName(LICH_FORM).getDataRange().getDisplayValues(), c = lichCols_(v[0]), i = lichFind_(v, c.email, email); o.max = i > 0 ? v[i - 1][c.max] : ''; return o; },
     lichSave: function (email, o, now) { var s = SpreadsheetApp.openById(prop_('sheetLich')).getSheetByName(LICH_FORM), v = s.getDataRange().getValues(), c = lichCols_(v[0].map(String)), i = lichFind_(v, c.email, email);
