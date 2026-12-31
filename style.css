@@ -153,3 +153,4 @@ body:has(#giao-vien:not([hidden])) .bar .in{width:min(100%,1200px)}body:has(#gia
 .vaolop{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:600px;margin-top:18px;background:var(--navy);color:#fff;text-decoration:none;border-radius:18px;padding:16px 18px;line-height:1.45}.vaolop span{flex:1 1 220px}.vaolop b{display:block;font-size:18px}.vaolop i{font-style:normal;font-weight:800;background:#fff;color:var(--navy);border-radius:12px;padding:11px 18px}
 .loi{display:flex;flex-wrap:wrap;gap:10px}.loi .btn{flex:1 1 150px;background:#fff}.thi h2{font-size:22px}
 .app .soft a{color:var(--deep);font-weight:600}
+.ngoai{color:var(--deep);font-weight:600;font-size:15px;justify-self:start;padding:8px 0}.ngoai[hidden],.yt i[hidden]{display:none}
