@@ -23,6 +23,20 @@ var CORE = (function () {
   function passHash(salt, pass) { var h = salt + ':' + pass; for (var i = 0; i < 3000; i++) h = sha256(salt + h); return h; }
   function fail(m) { var e = new Error(m); e.user = true; throw e; }
   function clean(s, n) { return String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/^[\s=+\-@']+/, '').replace(/\s+/g, ' ').trim().slice(0, n || 60); }
+  /* Mã lớp nhóm: đúng dạng A0.33, Starters.2. Nhiều mã cách nhau bằng dấu gì cũng được. */
+  var ADULT = ['A0', 'A1', 'A2', 'B1'], KID = ['Pre-Starters', 'Starters', 'Movers 3A', 'Movers 3B', 'Flyers 4A', 'Flyers 4B'], LV = ADULT.concat(KID);
+  var DAY = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  function codes(text) { var out = [], re = new RegExp('(^|[^A-Za-z0-9.+])(' + LV.join('|') + ')\\.(\\d{1,3})(?![0-9.]*[A-Za-z0-9])', 'gi');
+    var rest = (' ' + text).replace(re, function (_, a, l, n) { l = LV.filter(function (x) { return x.toLowerCase() === l.toLowerCase(); })[0]; var c = l + '.' + Number(n); if (Number(n) && !out.some(function (x) { return x.code === c; })) out.push({ code: c, course: l }); return a; });
+    return { ok: out, bad: (rest.match(/[^\s,;|/&–-]*[A-Za-z0-9][^\s,;|/&–]*/g) || []) }; }
+  function ascii(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+  /* So đáp án viết: bỏ qua hoa thường, dấu câu cuối, khoảng trắng thừa, dạng viết tắt */
+  function canon(t) { return String(t == null ? '' : t).normalize('NFC').replace(/[\u2018\u2019`\u00b4]/g, "'").toLowerCase().replace(/\s+/g, ' ').replace(/ ([,.!?])/g, '$1').trim().replace(/[.!?]+$/, '').trim()
+    .replace(/\bcan ?not\b/g, "can't").replace(/\bwill not\b/g, "won't").replace(/\b(is|are|was|were|do|does|did|could|have|has|had|should|would|must) not\b/g, "$1n't")
+    .replace(/\bi am\b/g, "i'm").replace(/\b(you|we|they) are\b/g, "$1're").replace(/\b(he|she|it|there|what|where|that|who) is\b/g, "$1's").replace(/\b(i|you|he|she|it|we|they) will\b/g, "$1'll").replace(/\b(i|you|we|they) have\b/g, "$1've"); }
+  function qs(z) { return z.s.reduce(function (a, x) { return a.concat(x.q); }, []); }
+  function mark(q, a) { if (q.t === 'mc') return String(a) === String(q.k) ? q.p : 0; if (q.t === 'es') return -1; var c = canon(a); return c && q.a.some(function (x) { return canon(x) === c; }) ? q.p : 0; }
+  var LATE = 90000;
   var MIN = 60000, HOUR = 60 * MIN;
 
   function handle(db, action, p, now) {
@@ -43,6 +57,7 @@ var CORE = (function () {
       var n = Number(r.fails || 0) + 1; db.set(t, r.id, n >= 5 ? { fails: '0', lock: String(now + 10 * MIN) } : { fails: String(n) }); fail(msg); };
     var setPass = function (id, pass, temp) { var s = db.random(16); db.set('users', id, { salt: s, hash: passHash(s, pass), temp: temp ? '1' : '', fails: '0', lock: '' }); };
     var out = function (u) { return { id: u.id, name: u.name, role: u.role, temp: u.temp === '1', active: u.active === '1' }; };
+    var docs = function (c) { return (db.links ? db.links() : []).filter(function (l) { return /^https:\/\/(drive|docs)\.google\.com\//.test(l.url) && (l.code === c.name || l.code === c.course); }).map(function (l) { return { t: l.code === c.name ? 'Thư mục lớp ' + c.name : 'Giáo trình ' + c.course, u: l.url }; }).sort(function (a, b) { return a.t < b.t ? -1 : 1; }); };
     var addUser = function (id, name, role) { id = String(id || '').trim().toLowerCase(); name = clean(name);
       if (!/^[a-z0-9._]{3,24}$/.test(id)) fail('Tên đăng nhập gồm 3 đến 24 ký tự: chữ không dấu, số, dấu chấm.');
       if (!name) fail('Chưa nhập tên.'); if (find('users', id)) fail('Tên đăng nhập này đã có.');
@@ -75,10 +90,75 @@ var CORE = (function () {
       case 'lockTeacher': { var am = admin(), l = find('users', p.user); if (!l || l.id === am.id) fail('Không khóa được tài khoản này.'); db.set('users', l.id, { active: p.active ? '1' : '' }); return {}; }
 
       case 'classes': { var m = staff(), all = db.all('students'); return { classes: db.all('classes').filter(function (c) { return m.role === 'admin' || c.teacher === m.id; })
-        .map(function (c) { return { id: c.id, name: c.name, course: c.course, teacher: c.teacher, sheet: m.role === 'admin' ? c.sheet || '' : '', n: all.filter(function (x) { return x.cls === c.id; }).length }; }) }; }
+        .map(function (c) { return { id: c.id, name: c.name, course: c.course, teacher: c.teacher, sheet: m.role === 'admin' ? c.sheet || '' : '', claimed: Number(c.claimed || 0), docs: docs(c), n: all.filter(function (x) { return x.cls === c.id; }).length }; }) }; }
       case 'addClass': { admin(); var nm = clean(p.name, 20); if (!nm) fail('Chưa nhập tên lớp.'); if (!find('users', p.teacher)) fail('Chưa chọn giáo viên.');
         var base = nm.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6) || 'LOP', code; do { code = base + pin().slice(1); } while (find('classes', code));
         db.add('classes', { id: code, name: nm, course: clean(p.course, 20), teacher: p.teacher, sheet: '' }); return { id: code }; }
+      /* Giáo viên tự nhận lớp. Lớp đã có người dạy thì không nhận đè, vì trong đó có PIN và điểm của học viên. */
+      case 'claim': { var cu = staff(), g = codes(clean(p.text, 300)), res = { added: [], mine: [], taken: [], bad: g.bad };
+        if (!g.ok.length) fail('Chưa đúng mã lớp. Gõ đúng dạng A0.33. Nhiều lớp thì cách nhau bằng dấu phẩy.');
+        g.ok.slice(0, 20).forEach(function (x) { var id = ascii(x.course) + '-' + x.code.split('.')[1]; id = id.replace('-', 'N'); var c = db.all('classes').filter(function (y) { return y.name === x.code; })[0];
+          if (!c) { db.add('classes', { id: id, name: x.code, course: x.course, teacher: cu.id, sheet: '', claimed: String(now) }); res.added.push(x.code); }
+          else if (c.teacher === cu.id) res.mine.push(x.code); else if (c.teacher) res.taken.push(x.code); else { db.set('classes', c.id, { teacher: cu.id, claimed: String(now) }); res.added.push(x.code); } });
+        return res; }
+      case 'claim1': { var c1u = staff(), hv = clean(p.name, 30), lv = LV.indexOf(p.course) < 0 ? '' : p.course, key = ascii(hv); if (!key) fail('Chưa nhập tên học viên.'); if (!lv) fail('Chưa chọn trình độ.');
+        if (db.all('classes').some(function (c) { return c.teacher === c1u.id && c.course === lv && c.name.indexOf('1:1 ') === 0 && ascii(c.name.slice(4)) === key; })) fail('Bạn đã nhận học viên này rồi.');
+        var id1; do { id1 = ascii(lv) + key.slice(0, 8) + pin().slice(1); } while (find('classes', id1));
+        db.add('classes', { id: id1, name: '1:1 ' + hv, course: lv, teacher: c1u.id, sheet: '', claimed: String(now) }); db.add('students', { id: newId(), cls: id1, name: hv, pin: pin(), fails: '0', lock: '' }); return { id: id1, name: '1:1 ' + hv }; }
+      case 'unclaim': { var uc = myClass(staff(), p.cls); if (!uc.claimed) fail('Lớp này do quản lý giao. Nhắn quản lý để đổi.');
+        if (db.all('results').some(function (x) { return x.cls === uc.id; }) || (uc.name.indexOf('1:1 ') !== 0 && db.all('students').some(function (x) { return x.cls === uc.id; }))) fail('Lớp đã có học viên hoặc điểm nên không tự bỏ được. Nhắn quản lý để chuyển lớp.');
+        db.set('classes', uc.id, { teacher: '' }); return {}; }
+
+      /* Lịch rảnh: đọc và ghi thẳng vào Google Sheet của trung tâm. m = 34 khung nửa tiếng từ 6h, mỗi khung là 7 bit T2 đến CN. */
+      case 'lich': { var lu = staff(); if (!lu.email) return { email: '' }; return { email: lu.email, row: db.lichGet(lu.email) }; }
+      case 'noiLich': { var nu = staff(), em = String(p.email || '').trim().toLowerCase(), tel = String(p.phone || '').replace(/\D/g, '').slice(-9);
+        if (!/^[^\s@<>=]+@[^\s@<>=]+\.[a-z]{2,}$/.test(em)) fail('Email chưa đúng.'); if (tel.length < 9) fail('Số Zalo chưa đúng.');
+        if (db.all('users').some(function (x) { return x.email === em && x.id !== nu.id; })) fail('Email này đang gắn với tài khoản khác. Nhắn Zalo cô Lâm Anh.');
+        var old = db.lichGet(em); if (old) guard('users', nu, function () { return String(old.phone).replace(/\D/g, '').slice(-9) === tel; }, 'Số Zalo không khớp với lần điền form trước. Kiểm tra lại hoặc nhắn Zalo cô Lâm Anh.');
+        db.set('users', nu.id, { email: em }); return { email: em, row: old || { name: nu.name, phone: '0' + tel, levels: '', form: '', max: '', from: '', note: '', m: [] } }; }
+      case 'luuLich': { var su = staff(), L = p.row || {}; if (!su.email) fail('Hãy nhập email và số Zalo trước.');
+        var mm = (Array.isArray(L.m) ? L.m : []).slice(0, 34).map(function (x) { return Number(x) & 127; }); if (mm.length !== 34) fail('Lịch chưa đủ khung giờ. Tải lại trang rồi thử lại.');
+        var row = { name: clean(L.name, 60), phone: String(L.phone || '').replace(/\D/g, '').slice(0, 11), levels: clean(L.levels, 120), form: clean(L.form, 30), max: clean(L.max, 10), from: /^\d{4}-\d\d-\d\d$/.test(L.from) ? L.from : '', note: clean(L.note, 300) };
+        if (!row.name) fail('Chưa nhập họ tên.'); if (row.phone.length < 9) fail('Số Zalo chưa đúng.'); if (!row.levels) fail('Chưa chọn trình độ muốn dạy.'); if (!row.form) fail('Chưa chọn hình thức dạy.');
+        row.slots = mm.map(function (x) { return DAY.filter(function (_, i) { return x >> i & 1; }).join(', ') || 'Không rảnh'; }); db.lichSave(su.email, row, now); return { time: now }; }
+      case 'lichTong': admin(); return { list: db.lichAll(), url: db.lichUrl ? db.lichUrl() : '' };
+
+      /* ---------- Bài kiểm tra A0 đến B1: máy chủ giữ đáp án và đồng hồ ---------- */
+      case 'thi': case 'batDau': case 'nghe': case 'nop': case 'xemBai': {
+        var hs = find('students', who('kid').user), hc = hs && find('classes', hs.cls); if (!hc) fail('Không tìm thấy lớp của bạn.');
+        var mineA = function (id) { return db.all('attempts').filter(function (x) { return x.student === hs.id && x.quiz === id && x.void !== '1'; }); };
+        if (action === 'thi') { var op = db.all('opens').filter(function (o) { return o.cls === hc.id && o.on === '1'; }), meta = db.bankList ? db.bankList() : [];
+          return { name: hs.name, list: meta.filter(function (z) { return z.lv === hc.course && (op.some(function (o) { return o.quiz === z.id; }) || mineA(z.id).some(function (x) { return x.end; })); }).map(function (z) { var A = mineA(z.id), d = A.filter(function (x) { return x.end; })[0], live = A.filter(function (x) { return !x.end && Number(x.due) > now; })[0];
+            return { id: z.id, name: z.name, sub: z.sub, min: z.min, n: z.n, total: z.total, done: d ? { att: d.id, score: Number(d.score), wait: d.wait === '1' } : null, live: !!live, left: d ? 0 : live ? 1 : Math.max(0, 2 - A.length) }; }) }; }
+        if (action === 'batDau') { var z1 = db.bank ? db.bank(String(p.id)) : null; if (!z1 || z1.lv !== hc.course) fail('Không tìm thấy bài này.');
+          var A1 = mineA(z1.id); if (A1.some(function (x) { return x.end; })) fail('Bạn đã nộp bài này rồi.');
+          var at = A1.filter(function (x) { return Number(x.due) > now; })[0];
+          if (!at) { if (!db.all('opens').some(function (o) { return o.cls === hc.id && o.quiz === z1.id && o.on === '1'; })) fail('Giáo viên chưa mở bài này.');
+            if (A1.length >= 2) fail('Bạn đã dùng hết lượt làm lại. Nhắn giáo viên để được mở thêm.');
+            at = { id: newId(), student: hs.id, cls: hs.cls, quiz: z1.id, start: String(now), due: String(now + z1.min * MIN), end: '', plays: '', answers: '', marks: '', score: '', total: String(z1.total), wait: '', void: '', auto: '' }; db.add('attempts', at); }
+          return { att: at.id, again: A1.length > 0 && at.start === String(now), left: Number(at.due) - now, plays: at.plays, quiz: { id: z1.id, name: z1.name, sub: z1.sub, min: z1.min, total: z1.total, s: z1.s.map(function (x) { return { h: x.h, d: x.d || '', r: x.r || '', v: x.v || '', q: x.q.map(function (q) { return { t: q.t, q: q.q, o: q.o, p: q.p, d: q.d || '' }; }) }; }) } }; }
+        var a2 = find('attempts', String(p.att)); if (!a2 || a2.student !== hs.id) fail('Không tìm thấy bài làm.');
+        var z2 = db.bank(a2.quiz), Q2 = qs(z2), view = function (x) { var an = JSON.parse(x.answers || '[]'), mk = x.marks.split(',').map(Number);
+          return { name: z2.name, score: Number(x.score), total: Number(x.total), wait: x.wait === '1', auto: x.auto === '1', q: Q2.map(function (q, i) { return { q: q.q, p: q.p, got: mk[i], me: q.t === 'mc' ? (q.o[an[i]] || '') : an[i] || '', ok: q.t === 'mc' ? q.o[q.k] : q.t === 'tx' ? q.a[0] : '' }; }) }; };
+        if (action === 'nghe') { if (a2.end || Number(a2.due) + LATE < now) fail('Bài đã kết thúc.'); var pl = a2.plays ? a2.plays.split(',').map(Number) : [], ix = Number(p.sec) | 0; if (ix < 0 || ix > 9) fail('Yêu cầu không hợp lệ.'); while (pl.length <= ix) pl.push(0); if (pl[ix] >= 2) fail('Bạn đã nghe đủ 2 lần.'); pl[ix]++; db.set('attempts', a2.id, { plays: pl.join(',') }); return { plays: pl.join(',') }; }
+        if (action === 'xemBai') { if (!a2.end) fail('Bài chưa nộp.'); return view(a2); }
+        if (a2.end) return view(a2);
+        if (now > Number(a2.due) + LATE) fail('Hết giờ mà bài chưa tới máy chủ. ' + (mineA(a2.quiz).length < 2 ? 'Bạn được làm lại 1 lần.' : 'Nhắn giáo viên để được mở lại.'));
+        var an2 = Q2.map(function (q, i) { var v = (p.answers || [])[i]; return q.t === 'mc' ? (v === 0 || Number(v) ? Number(v) | 0 : '') : String(v == null ? '' : v).slice(0, q.t === 'es' ? 4000 : 300); }), mk2 = Q2.map(function (q, i) { return mark(q, an2[i]); }), es = mk2.indexOf(-1) >= 0, sc2 = mk2.reduce(function (x, y) { return x + Math.max(0, y); }, 0);
+        var pt = { end: String(now), answers: JSON.stringify(an2), marks: mk2.join(','), score: String(sc2), wait: es ? '1' : '', auto: p.auto ? '1' : '' }; db.set('attempts', a2.id, pt); for (var pk in pt) a2[pk] = pt[pk];
+        if (!es && db.onResult) db.onResult(hs, hc, { time: String(now), unit: z2.id + ' ' + z2.name, score: a2.score, total: a2.total, parts: '', missed: '', first: '1' }); return view(a2); }
+
+      case 'lopThi': { var tc = myClass(staff(), p.cls); return { cls: { id: tc.id, name: tc.name, course: tc.course }, quizzes: (db.bankList ? db.bankList() : []).filter(function (z) { return z.lv === tc.course; }), opens: db.all('opens').filter(function (o) { return o.cls === tc.id && o.on === '1'; }).map(function (o) { return o.quiz; }),
+        students: db.all('students').filter(function (x) { return x.cls === tc.id; }).map(function (x) { return { id: x.id, name: x.name, pin: x.pin }; }),
+        att: db.all('attempts').filter(function (x) { return x.cls === tc.id && x.void !== '1'; }).map(function (x) { return { id: x.id, student: x.student, quiz: x.quiz, start: Number(x.start), due: Number(x.due), end: Number(x.end || 0), score: Number(x.score || 0), total: Number(x.total), wait: x.wait === '1', auto: x.auto === '1', marks: x.marks ? x.marks.split(',').map(Number) : [] }; }) }; }
+      case 'moBai': { var oc = myClass(staff(), p.cls), oq = String(p.quiz); if (!db.bankList().some(function (z) { return z.id === oq && z.lv === oc.course; })) fail('Không tìm thấy bài này.'); var od = oc.id + '|' + oq; if (find('opens', od)) db.set('opens', od, { on: p.on ? '1' : '' }); else db.add('opens', { id: od, cls: oc.id, quiz: oq, on: p.on ? '1' : '' }); return {}; }
+      case 'baiLam': case 'chamViet': case 'moLai': { var a3 = find('attempts', String(p.att)); if (!a3) fail('Không tìm thấy bài làm.'); var c4 = myClass(staff(), a3.cls);
+        if (action === 'moLai') { db.all('attempts').forEach(function (x) { if (x.student === a3.student && x.quiz === a3.quiz && x.void !== '1') db.set('attempts', x.id, { void: '1' }); }); return {}; }
+        if (!a3.end) fail('Học viên chưa nộp bài.'); var z3 = db.bank(a3.quiz), Q3 = qs(z3), m3 = a3.marks.split(',').map(Number), e3 = Q3.map(function (q) { return q.t; }).indexOf('es');
+        if (action === 'chamViet') { var v3 = Number(p.score); if (e3 < 0) fail('Bài này không có phần viết.'); if (!(v3 >= 0 && v3 <= Q3[e3].p) || v3 * 2 % 1) fail('Điểm viết từ 0 đến ' + Q3[e3].p + ', lẻ 0,5 được.'); m3[e3] = v3; a3.score = String(m3.reduce(function (x, y) { return x + Math.max(0, y); }, 0)); db.set('attempts', a3.id, { marks: m3.join(','), score: a3.score, wait: '' });
+          if (db.onResult) db.onResult(find('students', a3.student), c4, { time: String(now), unit: z3.id + ' ' + z3.name, score: a3.score, total: a3.total, parts: 'Viết ' + v3 + '/' + Q3[e3].p, missed: '', first: '1' }); }
+        var n3 = JSON.parse(a3.answers); return { att: a3.id, name: z3.name, score: Number(a3.score), total: Number(a3.total), wait: action === 'chamViet' ? false : a3.wait === '1', auto: a3.auto === '1', q: Q3.map(function (q, i) { return { t: q.t, q: q.q, p: q.p, got: m3[i], me: q.t === 'mc' ? (q.o[n3[i]] || '') : n3[i] || '', ok: q.t === 'mc' ? q.o[q.k] : q.t === 'tx' ? q.a.slice(0, 2).join(' / ') : '', g: q.g || '' }; }) }; }
+
       case 'moveClass': { admin(); if (!find('classes', p.cls) || !find('users', p.teacher)) fail('Không tìm thấy lớp hoặc giáo viên.'); db.set('classes', p.cls, { teacher: p.teacher }); return {}; }
       case 'addStudents': { var c1 = myClass(staff(), p.cls), have = db.all('students').filter(function (x) { return x.cls === c1.id; }).map(function (x) { return x.name.toLowerCase(); }), add = 0;
         (p.names || []).slice(0, 40).forEach(function (n) { n = clean(n, 30); if (n && have.indexOf(n.toLowerCase()) < 0) { have.push(n.toLowerCase()); add++; db.add('students', { id: newId(), cls: c1.id, name: n, pin: pin(), fails: '0', lock: '' }); } });
@@ -88,7 +168,7 @@ var CORE = (function () {
         students: db.all('students').filter(function (x) { return x.cls === c2.id; }).map(function (x) { return { id: x.id, name: x.name, pin: x.pin }; }),
         results: db.all('results').filter(function (x) { return x.cls === c2.id; }).map(function (x) { return { time: Number(x.time), student: x.student, unit: x.unit, score: Number(x.score), total: Number(x.total), parts: x.parts, missed: x.missed ? x.missed.split(', ') : [], first: x.first === '1' }; }) }; }
 
-      case 'classNames': { var c3 = find('classes', String(p.cls || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()); if (!c3) fail('Không tìm thấy mã lớp. Con hỏi lại cô nhé.');
+      case 'classNames': { var c3 = find('classes', String(p.cls || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()) || db.all('classes').filter(function (c) { return c.name.toLowerCase() === String(p.cls || '').trim().toLowerCase(); })[0]; if (!c3) fail('Không tìm thấy mã lớp. Con hỏi lại cô nhé.');
         return { cls: c3.id, name: c3.name, course: c3.course, students: db.all('students').filter(function (x) { return x.cls === c3.id; }).map(function (x) { return { id: x.id, name: x.name }; }) }; }
       case 'kidLogin': { var k = find('students', p.student); if (!k) fail('Không tìm thấy tên này.');
         guard('students', k, function () { return k.pin === String(p.pin || ''); }, 'Mã PIN chưa đúng. Con thử lại nhé.'); return { token: session(k.id, 'kid', 6), name: k.name }; }
@@ -100,6 +180,6 @@ var CORE = (function () {
     }
     fail('Yêu cầu không hợp lệ.');
   }
-  return { handle: handle, sha256: sha256 };
+  return { handle: handle, sha256: sha256, codes: codes, canon: canon, mark: mark };
 })();
 if (typeof module !== 'undefined') module.exports = CORE;
