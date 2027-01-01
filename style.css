@@ -154,3 +154,4 @@ body:has(#giao-vien:not([hidden])) .bar .in{width:min(100%,1200px)}body:has(#gia
 .loi{display:flex;flex-wrap:wrap;gap:10px}.loi .btn{flex:1 1 150px;background:#fff}.thi h2{font-size:22px}
 .app .soft a{color:var(--deep);font-weight:600}
 .ngoai{color:var(--deep);font-weight:600;font-size:15px;justify-self:start;padding:8px 0}.ngoai[hidden],.yt i[hidden]{display:none}
+#giao-vien .btn.xoa{color:#b91c1c;border-color:#fca5a5}.card .more{margin:0}
